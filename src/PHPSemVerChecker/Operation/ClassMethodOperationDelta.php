@@ -4,11 +4,16 @@ declare(strict_types=1);
 namespace PHPSemVerChecker\Operation;
 
 use PhpParser\Node\Stmt;
+use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PHPSemVerChecker\Node\Statement\ClassMethod as PClassMethod;
 
 abstract class ClassMethodOperationDelta extends Operation
 {
+	/**
+	 * @var array
+	 */
+	protected $finalCode = [];
 	/**
 	 * @var string
 	 */
@@ -98,7 +103,21 @@ abstract class ClassMethodOperationDelta extends Operation
 	 */
 	public function getCode(): string
 	{
-		return $this->code[$this->context][Visibility::get($this->visibility)];
+		$visibility = Visibility::get($this->visibility);
+		if ($this->isInFinalContext() && isset($this->finalCode[$this->context][$visibility])) {
+			return $this->finalCode[$this->context][$visibility];
+		}
+		return $this->code[$this->context][$visibility];
+	}
+
+	/**
+	 * @return bool
+	 */
+	public function isInFinalContext(): bool
+	{
+		return $this->contextAfter instanceof Class_
+			&& $this->contextAfter->isFinal()
+			&& $this->classMethodAfter->name->toLowerString() !== '__construct';
 	}
 
 	/**

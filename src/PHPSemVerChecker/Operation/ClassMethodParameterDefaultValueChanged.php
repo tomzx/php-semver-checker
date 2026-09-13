@@ -14,6 +14,17 @@ class ClassMethodParameterDefaultValueChanged extends ClassMethodOperationDelta
 		'trait'     => ['V115', 'V116', 'V117'],
 	];
 	/**
+	 * Changing the default value of a public method parameter only
+	 * affects callers relying on the default, which for a final class
+	 * cannot be overridden, so it is a MINOR behavior change (V073).
+	 * For protected/private methods it is PATCH.
+	 *
+	 * @var array
+	 */
+	protected $finalCode = [
+		'class' => ['V133', 'V134', 'V135'],
+	];
+	/**
 	 * @var string
 	 */
 	protected $reason = 'Method parameter default value changed.';

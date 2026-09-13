@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace PHPSemVerChecker\Analyzer;
 
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
 use PHPSemVerChecker\Operation\ClassAdded;
 use PHPSemVerChecker\Operation\ClassCaseChanged;
 use PHPSemVerChecker\Operation\ClassRemoved;
@@ -68,7 +70,7 @@ class ClassAnalyzer
 			if ($classBefore != $classAfter) {
 				// Check for case change of class name.
 				// If we entered this section then the normalized names (lowercase) were equal.
-				if ($classBefore->name !== $classAfter->name) {
+				if ($classBefore->name->toString() !== $classAfter->name->toString()) {
 					$report->add(
 						$this->context,
 						new ClassCaseChanged(
@@ -81,7 +83,7 @@ class ClassAnalyzer
 				}
 
 				$analyzers = [
-					new ClassMethodAnalyzer('class', $fileBefore, $fileAfter),
+					new ClassMethodAnalyzer('class', $fileBefore, $fileAfter, $this->getSupertypeConstructor($registryBefore, $registryAfter, $classAfter)),
 					new PropertyAnalyzer('class', $fileBefore, $fileAfter),
 				];
 
@@ -101,5 +103,46 @@ class ClassAnalyzer
 		}
 
 		return $report;
+	}
+
+	/**
+	 * Find the constructor of the supertype of the given class by walking
+	 * up the inheritance chain. Classes are looked up in the "after"
+	 * registry first, then in the "before" registry.
+	 *
+	 * @param \PHPSemVerChecker\Registry\Registry $registryBefore
+	 * @param \PHPSemVerChecker\Registry\Registry $registryAfter
+	 * @param \PhpParser\Node\Stmt\Class_         $class
+	 * @return \PhpParser\Node\Stmt\ClassMethod|null
+	 */
+	protected function getSupertypeConstructor(Registry $registryBefore, Registry $registryAfter, Class_ $class): ?ClassMethod
+	{
+		$className = $class->extends !== null ? $class->extends->toString() : null;
+		$seenClasses = [];
+		while ($className !== null && !isset($seenClasses[$className])) {
+			$seenClasses[$className] = true;
+
+			$supertype = null;
+			foreach ([$registryAfter, $registryBefore] as $registry) {
+				if (isset($registry->data['class'][$className])) {
+					$supertype = $registry->data['class'][$className];
+					break;
+				}
+			}
+			// The supertype is not part of the scanned code (external
+			// dependency), so we cannot inspect its constructor.
+			if ($supertype === null) {
+				return null;
+			}
+
+			foreach ($supertype->getMethods() as $method) {
+				if ($method->name->toLowerString() === '__construct') {
+					return $method;
+				}
+			}
+
+			$className = $supertype->extends !== null ? $supertype->extends->toString() : null;
+		}
+		return null;
 	}
 }

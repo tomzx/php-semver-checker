@@ -28,17 +28,17 @@ V008 | MAJOR | Class public property removed
 V009 | MAJOR | Class protected property removed
 V010 | MAJOR | Class public method parameter added
 V011 | MAJOR | Class protected method parameter added
-V012 | MAJOR | *New public constructor (does not match supertype)*
-V013 | MAJOR | *New protected constructor (does not match supertype)*
+V012 | MAJOR | New public constructor (does not match supertype)
+V013 | MAJOR | New protected constructor (does not match supertype)
 V015 | MAJOR | Class public method added
 V016 | MAJOR | Class protected method added
 V019 | MAJOR | Class public property added
 V020 | MAJOR | Class protected property added
 V014 | MINOR | Class added
-V017 | MINOR | *Final class public method added*
-V018 | MINOR | *Final class protected method added*
-V021 | MINOR | *Final class protected method parameter added*
-V022 | PATCH | *Final class protected method removed*
+V017 | MINOR | Final class public method added
+V018 | PATCH | Final class protected method added
+V021 | MINOR | Final class protected method parameter added
+V022 | PATCH | Final class protected method removed
 V023 | PATCH | [Final] Class public class method implementation changed
 V024 | PATCH | [Final] Class protected class method implementation changed
 V025 | PATCH | [Final] Class private class method implementation changed
@@ -46,13 +46,13 @@ V026 | PATCH | Class private property added
 V027 | PATCH | Class private property removed
 V028 | PATCH | Class private method added
 V029 | PATCH | Class private method removed
-V030 | PATCH | *Final class protected method added*
+V030 | PATCH | Final class private method added
 V031 | PATCH | Class private method parameter added
 V060 | PATCH | Class public method parameter name changed
 V061 | PATCH | Class protected method parameter name changed
 V062 | PATCH | Class private method parameter name changed
-V080 | ----- | *Final class public method parameter added*
-V081 | ----- | *Final class private method parameter added*
+V080 | MAJOR | Final class public method parameter added
+V081 | MINOR | Final class private method parameter added
 V082 | MAJOR | Class public method parameter removed
 V083 | MAJOR | Class protected method parameter removed
 V084 | PATCH | Class private method parameter removed
@@ -75,27 +75,31 @@ V150 | PATCH | Class public method name case changed
 V156 | PATCH | Class protected method name case changed
 V157 | PATCH | Class private method name case changed
 V154 | PATCH | Class name case changed
-VXXX | MAJOR | *Final class public method parameter added*
-VXXX | MAJOR | *Final class protected method parameter added*
-VXXX | PATCH | *Final class private method parameter added*
-VXXX | MAJOR | *Final class public method parameter removed*
-VXXX | MAJOR | *Final class protected method parameter removed*
-VXXX | PATCH | *Final class private method parameter removed*
-VXXX | MAJOR | *Final class public method parameter typing added*
-VXXX | MAJOR | *Final class protected method parameter typing added*
-VXXX | PATCH | *Final class private method parameter typing added*
-VXXX | ????? | *Final class public method parameter typing removed*
-VXXX | ????? | *Final class protected method parameter typing removed*
-VXXX | PATCH | *Final class private method parameter typing removed*
-VXXX | ????? | *Final class public method parameter default added*
-VXXX | ????? | *Final class protected method parameter default added*
-VXXX | PATCH | *Final class private method parameter default added*
-VXXX | ????? | *Final class public method parameter default removed*
-VXXX | ????? | *Final class protected method parameter default removed*
-VXXX | PATCH | *Final class private method parameter default removed*
-VXXX | ????? | *Final class public method parameter default value changed*
-VXXX | ????? | *Final class protected method parameter default value changed*
-VXXX | PATCH | *Final class private method parameter default value changed*
+V118 | MAJOR | Final class public method parameter removed
+V119 | PATCH | Final class protected method parameter removed
+V120 | PATCH | Final class private method parameter removed
+V121 | MAJOR | Final class public method parameter typing added
+V122 | PATCH | Final class protected method parameter typing added
+V123 | PATCH | Final class private method parameter typing added
+V124 | MINOR | Final class public method parameter typing removed
+V125 | PATCH | Final class protected method parameter typing removed
+V126 | PATCH | Final class private method parameter typing removed
+V127 | MINOR | Final class public method parameter default added
+V128 | MINOR | Final class protected method parameter default added
+V129 | PATCH | Final class private method parameter default added
+V130 | MAJOR | Final class public method parameter default removed
+V131 | PATCH | Final class protected method parameter default removed
+V132 | PATCH | Final class private method parameter default removed
+V133 | MINOR | Final class public method parameter default value changed
+V134 | PATCH | Final class protected method parameter default value changed
+V135 | PATCH | Final class private method parameter default value changed
+
+Final class rules follow two principles:
+
+* Public methods are the only externally visible API and the class cannot be extended, so they follow the same semantics as functions (V001-V073): MAJOR when external callers can break (V080, V118, V121, V130), MINOR for backward compatible or internal-only changes (V017, V124, V127, V133).
+* Protected and private methods cannot be accessed outside of a final class, so capability additions are MINOR (V021, V081, V128) while changes that can break internal callers are PATCH (V018, V022, V030, V119-V120, V122-V123, V125-V126, V129, V131-V132, V134-V135).
+
+Removing a public or private method of a final class is already covered by V006 (MAJOR) and V029 (PATCH).
 
 
 # Interface
@@ -128,8 +132,8 @@ V040 | MAJOR | Trait public property removed
 V041 | MAJOR | Trait protected property removed
 V042 | MAJOR | Trait public method parameter added
 V043 | MAJOR | Trait protected method parameter added
-V044 | MAJOR | *New public constructor (does not match supertype)*
-V045 | MAJOR | *New protected constructor (does not match supertype)*
+V044 | MAJOR | New public constructor (does not match supertype)
+V045 | MAJOR | New protected constructor (does not match supertype)
 V047 | MAJOR | Trait public method added
 V048 | MAJOR | Trait protected method added
 V049 | MAJOR | Trait public property added

@@ -14,6 +14,17 @@ class ClassMethodParameterAdded extends ClassMethodOperationUnary
 		'trait'     => ['V042', 'V043', 'V059'],
 	];
 	/**
+	 * Adding a parameter to a public method breaks external callers
+	 * (MAJOR). Adding a parameter to a protected/private method of a
+	 * final class only extends its capabilities as no subclass can
+	 * exist (MINOR).
+	 *
+	 * @var array
+	 */
+	protected $finalCode = [
+		'class' => ['V080', 'V021', 'V081'],
+	];
+	/**
 	 * @var string
 	 */
 	protected $reason = 'Method parameter added.';

@@ -3,9 +3,17 @@
 This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 
 ## <a name="unreleased"></a>Unreleased
+### Added
+* Final class rules: method added (V017, V018, V030), method removed (V022), method parameter added (V021), method parameter removed (V118, V119, V120), method parameter typing added (V121, V122, V123), method parameter typing removed (V124, V125, V126), method parameter default added (V127, V128, V129), method parameter default removed (V130, V131, V132), method parameter default value changed (V133, V134, V135)
+* New constructor rules: V012 and V013 for classes, V044 and V045 for traits
+
 ### Changed
+* V018 (final class protected method added) level changed from MINOR to PATCH as agreed in issue #49
 * Bumped minimum PHP version to ^8.2 to follow currently supported PHP versions
 * Removed PHP 8.1 from CI check
+
+### Fixed
+* Class/trait/interface name case changed (V154, V155, V153) no longer reported when another change occurred on the same declaration
 
 ## <a name="v0.17.0"></a>v0.17.0 (2025-10-30)
 [Full Changelog](https://github.com/tomzx/php-semver-checker/compare/v0.16.0...v0.17.0)

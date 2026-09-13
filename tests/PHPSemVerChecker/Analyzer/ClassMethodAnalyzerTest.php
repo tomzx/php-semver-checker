@@ -759,4 +759,567 @@ class ClassMethodAnalyzerTest extends TestCase
 			['trait', 'private', 'V159'],
 		];
 	}
+
+	/**
+	 * @dataProvider providerFinalClassMethodAdded
+	 */
+	public function testFinalClassMethodAdded($visibility, $code)
+	{
+		$classBefore = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+		]);
+
+		$classAfter = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+				]),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class');
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame($code, $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method has been added.', $visibility), $report['class'][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report['class'][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerFinalClassMethodAdded()
+	{
+		return [
+			['public', 'V017'],
+			['protected', 'V018'],
+			['private', 'V030'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerFinalClassMethodRemoved
+	 */
+	public function testFinalClassMethodRemoved($visibility, $code)
+	{
+		$classBefore = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+				]),
+			],
+		]);
+
+		$classAfter = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class');
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame($code, $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method has been removed.', $visibility), $report['class'][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report['class'][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerFinalClassMethodRemoved()
+	{
+		return [
+			['public', 'V006'],
+			['protected', 'V022'],
+			['private', 'V029'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerFinalClassMethodParameterAdded
+	 */
+	public function testFinalClassMethodParameterAdded($visibility, $code)
+	{
+		$classBefore = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+					],
+				]),
+			],
+		]);
+
+		$classAfter = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+						new Param(new Variable('b'), null, new Name('B')),
+					],
+				]),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class');
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame($code, $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method parameter added.', $visibility), $report['class'][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report['class'][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerFinalClassMethodParameterAdded()
+	{
+		return [
+			['public', 'V080'],
+			['protected', 'V021'],
+			['private', 'V081'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerFinalClassMethodParameterRemoved
+	 */
+	public function testFinalClassMethodParameterRemoved($visibility, $code)
+	{
+		$classBefore = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+						new Param(new Variable('b'), null, new Name('B')),
+					],
+				]),
+			],
+		]);
+
+		$classAfter = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+					],
+				]),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class');
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame($code, $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method parameter removed.', $visibility), $report['class'][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report['class'][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerFinalClassMethodParameterRemoved()
+	{
+		return [
+			['public', 'V118'],
+			['protected', 'V119'],
+			['private', 'V120'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerFinalClassMethodParameterTypingAdded
+	 */
+	public function testFinalClassMethodParameterTypingAdded($visibility, $code)
+	{
+		$classBefore = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null),
+					],
+				]),
+			],
+		]);
+
+		$classAfter = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+					],
+				]),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class');
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame($code, $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method parameter typing added.', $visibility), $report['class'][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report['class'][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerFinalClassMethodParameterTypingAdded()
+	{
+		return [
+			['public', 'V121'],
+			['protected', 'V122'],
+			['private', 'V123'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerFinalClassMethodParameterTypingRemoved
+	 */
+	public function testFinalClassMethodParameterTypingRemoved($visibility, $code)
+	{
+		$classBefore = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+					],
+				]),
+			],
+		]);
+
+		$classAfter = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null),
+					],
+				]),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class');
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame($code, $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method parameter typing removed.', $visibility), $report['class'][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report['class'][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerFinalClassMethodParameterTypingRemoved()
+	{
+		return [
+			['public', 'V124'],
+			['protected', 'V125'],
+			['private', 'V126'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerFinalClassMethodParameterDefaultAdded
+	 */
+	public function testFinalClassMethodParameterDefaultAdded($visibility, $code)
+	{
+		$classBefore = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+						new Param(new Variable('b'), null, new Name('B')),
+					],
+				]),
+			],
+		]);
+
+		$classAfter = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+						new Param(new Variable('b'), new String_('someDefaultValue'), new Name('B')),
+					],
+				]),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class');
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame($code, $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method parameter default added.', $visibility), $report['class'][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report['class'][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerFinalClassMethodParameterDefaultAdded()
+	{
+		return [
+			['public', 'V127'],
+			['protected', 'V128'],
+			['private', 'V129'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerFinalClassMethodParameterDefaultRemoved
+	 */
+	public function testFinalClassMethodParameterDefaultRemoved($visibility, $code)
+	{
+		$classBefore = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+						new Param(new Variable('b'), new String_('someDefaultValue'), new Name('B')),
+					],
+				]),
+			],
+		]);
+
+		$classAfter = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+						new Param(new Variable('b'), null, new Name('B')),
+					],
+				]),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class');
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame($code, $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method parameter default removed.', $visibility), $report['class'][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report['class'][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerFinalClassMethodParameterDefaultRemoved()
+	{
+		return [
+			['public', 'V130'],
+			['protected', 'V131'],
+			['private', 'V132'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerFinalClassMethodParameterDefaultValueChanged
+	 */
+	public function testFinalClassMethodParameterDefaultValueChanged($visibility, $code)
+	{
+		$classBefore = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+						new Param(new Variable('b'), new String_('someDefaultValue'), new Name('B')),
+					],
+				]),
+			],
+		]);
+
+		$classAfter = new Class_('tmp', [
+			'flags' => Class_::MODIFIER_FINAL,
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+						new Param(new Variable('b'), new String_('someNewDefaultValue'), new Name('B')),
+					],
+				]),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class');
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame($code, $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method parameter default value changed.', $visibility), $report['class'][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report['class'][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerFinalClassMethodParameterDefaultValueChanged()
+	{
+		return [
+			['public', 'V133'],
+			['protected', 'V134'],
+			['private', 'V135'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerNewConstructorAdded
+	 */
+	public function testNewConstructorAddedNotMatchingSupertype($context, $visibility, $code)
+	{
+		$constructor = $this->getConstructorForContext($context);
+		$contextBefore = new $constructor('tmp');
+
+		$contextAfter = new $constructor('tmp', [
+			'stmts' => [
+				new ClassMethod('__construct', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => [
+						new Param(new Variable('a'), null),
+					],
+				]),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer($context);
+		$report = $analyzer->analyze($contextBefore, $contextAfter);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, $context, $expectedLevel);
+		$this->assertSame($code, $report[$context][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] New constructor (does not match supertype).', $visibility), $report[$context][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::__construct', $report[$context][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerNewConstructorAdded()
+	{
+		return [
+			['class', 'public', 'V012'],
+			['class', 'protected', 'V013'],
+			['trait', 'public', 'V044'],
+			['trait', 'protected', 'V045'],
+		];
+	}
+
+	public function testNewPrivateConstructorAdded()
+	{
+		$classBefore = new Class_('tmp');
+
+		$classAfter = new Class_('tmp', [
+			'stmts' => [
+				new ClassMethod('__construct', [
+					'type'   => Class_::MODIFIER_PRIVATE,
+					'params' => [
+						new Param(new Variable('a'), null),
+					],
+				]),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class');
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = Level::PATCH;
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame('V028', $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame('[private] Method has been added.', $report['class'][$expectedLevel][0]->getReason());
+	}
+
+	public function testNewConstructorWithoutParametersAdded()
+	{
+		$classBefore = new Class_('tmp');
+
+		$classAfter = new Class_('tmp', [
+			'stmts' => [
+				new ClassMethod('__construct', [
+					'type'   => Class_::MODIFIER_PUBLIC,
+				]),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class');
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = Level::MAJOR;
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame('V015', $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame('[public] Method has been added.', $report['class'][$expectedLevel][0]->getReason());
+	}
+
+	public function testNewConstructorMatchingSupertypeConstructor()
+	{
+		$classBefore = new Class_('tmp');
+
+		$classAfter = new Class_('tmp', [
+			'stmts' => [
+				new ClassMethod('__construct', [
+					'type'   => Class_::MODIFIER_PUBLIC,
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+					],
+				]),
+			],
+		]);
+
+		$supertypeConstructor = new ClassMethod('__construct', [
+			'params' => [
+				new Param(new Variable('a'), null, new Name('A')),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class', null, null, $supertypeConstructor);
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = Level::MAJOR;
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame('V015', $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame('[public] Method has been added.', $report['class'][$expectedLevel][0]->getReason());
+	}
+
+	public function testNewConstructorNotMatchingSupertypeConstructor()
+	{
+		$classBefore = new Class_('tmp');
+
+		$classAfter = new Class_('tmp', [
+			'stmts' => [
+				new ClassMethod('__construct', [
+					'type'   => Class_::MODIFIER_PUBLIC,
+					'params' => [
+						new Param(new Variable('a'), null, new Name('A')),
+						new Param(new Variable('b'), null, new Name('B')),
+					],
+				]),
+			],
+		]);
+
+		$supertypeConstructor = new ClassMethod('__construct', [
+			'params' => [
+				new Param(new Variable('a'), null, new Name('A')),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer('class', null, null, $supertypeConstructor);
+		$report = $analyzer->analyze($classBefore, $classAfter);
+
+		$expectedLevel = Level::MAJOR;
+		Assert::assertDifference($report, 'class', $expectedLevel);
+		$this->assertSame('V012', $report['class'][$expectedLevel][0]->getCode());
+		$this->assertSame('[public] New constructor (does not match supertype).', $report['class'][$expectedLevel][0]->getReason());
+	}
 }

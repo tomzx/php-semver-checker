@@ -14,6 +14,17 @@ class ClassMethodParameterDefaultAdded extends ClassMethodOperationUnary
 		'trait'     => ['V109', 'V110', 'V111'],
 	];
 	/**
+	 * Adding a default value is backward compatible for external
+	 * callers (MINOR), as it also is for protected methods of final
+	 * classes (V092). Private methods are implementation details and
+	 * remain PATCH (V093).
+	 *
+	 * @var array
+	 */
+	protected $finalCode = [
+		'class' => ['V127', 'V128', 'V129'],
+	];
+	/**
 	 * @var string
 	 */
 	protected $reason = 'Method parameter default added.';

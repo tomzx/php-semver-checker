@@ -14,6 +14,17 @@ class ClassMethodParameterDefaultRemoved extends ClassMethodOperationUnary
 		'trait'     => ['V112', 'V113', 'V114'],
 	];
 	/**
+	 * Removing a default value from a public method breaks external
+	 * callers (MAJOR). Removing a default value from a protected or
+	 * private method of a final class can only break internal callers
+	 * (PATCH).
+	 *
+	 * @var array
+	 */
+	protected $finalCode = [
+		'class' => ['V130', 'V131', 'V132'],
+	];
+	/**
 	 * @var string
 	 */
 	protected $reason = 'Method parameter default removed.';

@@ -14,6 +14,17 @@ class ClassMethodParameterTypingRemoved extends ClassMethodOperationUnary
 		'trait'     => ['V106', 'V107', 'V108'],
 	];
 	/**
+	 * Removing typing from a public method of a non-final class is
+	 * MAJOR as it makes existing subclass overrides incompatible. As a
+	 * final class cannot be extended, removing typing is a MINOR
+	 * loosening (V070). For protected/private methods it is PATCH.
+	 *
+	 * @var array
+	 */
+	protected $finalCode = [
+		'class' => ['V124', 'V125', 'V126'],
+	];
+	/**
 	 * @var string
 	 */
 	protected $reason = 'Method parameter typing removed.';
