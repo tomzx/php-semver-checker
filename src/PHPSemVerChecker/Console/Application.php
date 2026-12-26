@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace PHPSemVerChecker\Console;
 
 use PHPSemVerChecker\Console\Command\CompareCommand;
+use PHPSemVerChecker\Console\Command\ComparePackageCommand;
+use PHPSemVerChecker\Console\Command\ImpactCommand;
 use Symfony\Component\Console\Application as SymfonyApplication;
 use Symfony\Component\Console\Command\HelpCommand;
 use Symfony\Component\Console\Command\ListCommand;
@@ -50,6 +52,8 @@ class Application extends SymfonyApplication
 		}
 
 		$commands[] = $this->add(new CompareCommand());
+		$commands[] = $this->add(new ImpactCommand());
+		$commands[] = $this->add(new ComparePackageCommand());
 		return $commands;
 	}
 }

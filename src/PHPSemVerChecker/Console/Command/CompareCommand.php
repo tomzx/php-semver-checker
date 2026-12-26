@@ -7,21 +7,16 @@ use PHPSemVerChecker\Analyzer\Analyzer;
 use PHPSemVerChecker\Configuration\ComposerAutoload;
 use PHPSemVerChecker\Filter\SourceFilter;
 use PHPSemVerChecker\Finder\Finder;
-use PHPSemVerChecker\Reporter\HtmlReporter;
-use PHPSemVerChecker\Reporter\JsonReporter;
-use PHPSemVerChecker\Reporter\Reporter;
 use PHPSemVerChecker\Scanner\ProgressScanner;
 use PHPSemVerChecker\Scanner\Scanner;
-use PHPSemVerChecker\SemanticVersioning\Level;
 use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Output\StreamOutput;
 
-class CompareCommand extends BaseCommand
+class CompareCommand extends ReportCommand
 {
 	/**
 	 * @return void
@@ -31,21 +26,15 @@ class CompareCommand extends BaseCommand
 		$this
 			->setName('compare')
 			->setDescription('Compare a set of files to determine what semantic versioning change needs to be done')
-			->setDefinition([
+			->setDefinition(array_merge([
 				new InputArgument('source-before', InputArgument::REQUIRED, 'A base directory to check (ex my-test)'),
 				new InputArgument('source-after', InputArgument::REQUIRED, 'A base directory to check against (ex my-test)'),
 				new InputOption('include-before', null, InputOption::VALUE_REQUIRED, 'List of paths to include <info>(comma separated)</info>'),
 				new InputOption('include-after', null, InputOption::VALUE_REQUIRED, 'List of paths to include <info>(comma separated)</info>'),
 				new InputOption('exclude-before', null, InputOption::VALUE_REQUIRED, 'List of paths to exclude <info>(comma separated)</info>'),
 				new InputOption('exclude-after', null, InputOption::VALUE_REQUIRED, 'List of paths to exclude <info>(comma separated)</info>'),
-				new InputOption('full-path', null, InputOption::VALUE_NONE, 'Display the full path to the file instead of the relative path'),
-				new InputOption('levels', null, InputOption::VALUE_REQUIRED, 'Comma-separated levels to display (major, minor, patch)'),
 				new InputOption('composer', null, InputOption::VALUE_OPTIONAL, 'Infer include/exclude paths from composer.json (auto-detect in source folders when no path is given)', false),
-				new InputOption('config', null, InputOption::VALUE_REQUIRED, 'A configuration file to configure php-semver-checker'),
-				new InputOption('to-json', null, InputOption::VALUE_REQUIRED, 'Output the result to a JSON file'),
-				new InputOption('to-file', null, InputOption::VALUE_REQUIRED, 'Output the result to a text file'),
-				new InputOption('to-html', null, InputOption::VALUE_REQUIRED, 'Output the result to an HTML report folder')
-			]);
+			], $this->getReportInputOptions()));
 	}
 
 	/**
@@ -84,8 +73,6 @@ class CompareCommand extends BaseCommand
 		$registryBefore = $scannerBefore->getRegistry();
 		$registryAfter = $scannerAfter->getRegistry();
 
-		$levels = $this->parseLevels($this->config->get('levels'));
-
 		$analyzer = new Analyzer();
 		$report = $analyzer->analyze($registryBefore, $registryAfter);
 
@@ -98,39 +85,7 @@ class CompareCommand extends BaseCommand
 			}
 		}
 
-		$reporter = new Reporter($report);
-		$reporter->setFullPath((bool)$this->config->get('full-path'));
-		$reporter->setLevels($levels);
-		$reporter->output($output);
-
-		$toFile = $this->config->get('to-file');
-		if ($toFile) {
-			$handle = @fopen($toFile, 'w');
-			if ($handle === false) {
-				throw new RuntimeException(sprintf('Could not open %s for writing.', $toFile));
-			}
-			try {
-				$fileOutput = new StreamOutput($handle, OutputInterface::VERBOSITY_NORMAL, false);
-				$reporter->output($fileOutput);
-			} finally {
-				fclose($handle);
-			}
-		}
-
-		$toJson = $this->config->get('to-json');
-		if ($toJson) {
-			$jsonReporter = new JsonReporter($report, $toJson);
-			$jsonReporter->setLevels($levels);
-			$jsonReporter->output();
-		}
-
-		$toHtml = $this->config->get('to-html');
-		if ($toHtml) {
-			$htmlReporter = new HtmlReporter($report, $toHtml);
-			$htmlReporter->setFullPath((bool)$this->config->get('full-path'));
-			$htmlReporter->setLevels($levels);
-			$htmlReporter->output();
-		}
+		$this->outputReport($report, $output);
 
 		$duration = microtime(true) - $startTime;
 		$output->writeln('');
@@ -223,42 +178,5 @@ class CompareCommand extends BaseCommand
 	{
 		$paths = $autoload->getExcludePaths();
 		return $paths === [] ? null : implode(',', $paths);
-	}
-
-	/**
-	 * @param mixed $value
-	 * @return int[]
-	 */
-	protected function parseLevels($value): array
-	{
-		if ($value === null || $value === '' || $value === []) {
-			return Level::asList('desc');
-		}
-
-		if (is_string($value)) {
-			$names = preg_split('/\s*,\s*/', trim($value), -1, PREG_SPLIT_NO_EMPTY);
-		} elseif (is_array($value)) {
-			$names = $value;
-		} else {
-			throw new InvalidArgumentException('The levels option must be a comma-separated list of level names.');
-		}
-
-		$levels = [];
-		foreach ($names as $name) {
-			$normalized = strtoupper(trim((string)$name));
-			if ( ! in_array($normalized, ['MAJOR', 'MINOR', 'PATCH'], true)) {
-				throw new InvalidArgumentException(sprintf('Unknown level "%s". Allowed levels are major, minor, and patch.', $name));
-			}
-			$level = Level::fromString($normalized);
-			if ( ! in_array($level, $levels, true)) {
-				$levels[] = $level;
-			}
-		}
-
-		if ($levels === []) {
-			throw new InvalidArgumentException('At least one level must be provided.');
-		}
-
-		return $levels;
 	}
 }

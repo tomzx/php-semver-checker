@@ -64,6 +64,7 @@ PHP
 
 		$toFile = $this->directory.'/report.txt';
 		$toHtml = $this->directory.'/report';
+		$toMarkdown = $this->directory.'/report.md';
 		$command = new CompareCommand();
 		$input = new InspectableArgvInput([
 			'php-semver-checker',
@@ -72,6 +73,7 @@ PHP
 			'--levels=patch',
 			'--to-file='.$toFile,
 			'--to-html='.$toHtml,
+			'--to-markdown='.$toMarkdown,
 		]);
 		$output = new BufferedOutput();
 
@@ -93,6 +95,12 @@ PHP
 		$htmlContents = file_get_contents($toHtml.'/index.html');
 		$this->assertStringContainsString('V023', $htmlContents);
 		$this->assertStringContainsString('Suggested semantic versioning change: <strong>PATCH</strong>', $htmlContents);
+
+		$this->assertFileExists($toMarkdown);
+		$markdownContents = file_get_contents($toMarkdown);
+		$this->assertStringContainsString('Suggested semantic versioning change: **PATCH**', $markdownContents);
+		$this->assertStringContainsString('| PATCH |', $markdownContents);
+		$this->assertStringContainsString('V023', $markdownContents);
 	}
 
 	public function testResolvesSupertypesFromUnchangedFiles()

@@ -9,6 +9,9 @@ This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 ### Added
 * Per-file level overrides through `level.file-mapping` regular expression patterns
 * `--composer` option infers include and exclude paths from `composer.json` `autoload` and `autoload-dev` sections
+* `--to-markdown` output option writes reports as Markdown tables
+* `compare-package` command downloads two versions of a Packagist package and compares their public API
+* `impact` command filters a compare JSON report against a local project to list changes that require action
 
 ### Changed
 * Replaced the `hassankhan/config` dependency with an internal configuration loader supporting JSON, YAML, and PHP files

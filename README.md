@@ -147,9 +147,28 @@ The following additional output options are available:
 * `--to-file=report.txt` writes the text report to a file
 * `--to-html=report` writes an HTML report (`index.html` and `style.css`) to a folder
 * `--to-json=report.json` writes the report as JSON
+* `--to-markdown=report.md` writes the report as Markdown tables
 * `--composer` auto-detects `composer.json` in the source folders and uses `autoload` paths for includes and `autoload-dev` paths for excludes; pass `--composer path/to/composer.json` to specify the file explicitly
 
 Files that cannot be parsed are skipped and listed as parse errors in the output.
+
+### Comparing package versions
+
+```sh
+php bin/php-semver-checker compare-package acme/package 1.2.0 1.3.0
+```
+
+`compare-package` downloads the two versions from Packagist into a temporary folder, uses the package's `composer.json` to limit scanning to autoloaded paths, and reports the API changes between them. It accepts the same report output options as `compare` (`--levels`, `--to-json`, `--to-file`, `--to-html`, `--to-markdown`).
+
+### Checking the impact of changes on a project
+
+First generate a JSON report with `compare --to-json=changes.json`, then run:
+
+```sh
+php bin/php-semver-checker impact path/to/project changes.json
+```
+
+The `impact` command scans the project and outputs only the reported changes that likely require action in that codebase, such as a subclass method conflicting with a newly added method or a removed method that is called by the project.
 
 ## Contributing
 ### Adding new rules
