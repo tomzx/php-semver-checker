@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PHPSemVerChecker\Console\Command;
 
 use PHPSemVerChecker\Analyzer\Analyzer;
+use PHPSemVerChecker\Configuration\ComposerAutoload;
 use PHPSemVerChecker\Filter\SourceFilter;
 use PHPSemVerChecker\Finder\Finder;
 use PHPSemVerChecker\Reporter\HtmlReporter;
@@ -39,6 +40,7 @@ class CompareCommand extends BaseCommand
 				new InputOption('exclude-after', null, InputOption::VALUE_REQUIRED, 'List of paths to exclude <info>(comma separated)</info>'),
 				new InputOption('full-path', null, InputOption::VALUE_NONE, 'Display the full path to the file instead of the relative path'),
 				new InputOption('levels', null, InputOption::VALUE_REQUIRED, 'Comma-separated levels to display (major, minor, patch)'),
+				new InputOption('composer', null, InputOption::VALUE_OPTIONAL, 'Infer include/exclude paths from composer.json (auto-detect in source folders when no path is given)', false),
 				new InputOption('config', null, InputOption::VALUE_REQUIRED, 'A configuration file to configure php-semver-checker'),
 				new InputOption('to-json', null, InputOption::VALUE_REQUIRED, 'Output the result to a JSON file'),
 				new InputOption('to-file', null, InputOption::VALUE_REQUIRED, 'Output the result to a text file'),
@@ -65,6 +67,8 @@ class CompareCommand extends BaseCommand
 		$sourceAfter = $this->config->get('source-after');
 		$includeAfter = $this->config->get('include-after');
 		$excludeAfter = $this->config->get('exclude-after');
+
+		$this->applyComposerConfiguration($input, $sourceBefore, $sourceAfter, $includeBefore, $includeAfter, $excludeBefore, $excludeAfter);
 
 		$sourceBefore = $finder->findFromString($sourceBefore, $includeBefore, $excludeBefore);
 		$sourceAfter = $finder->findFromString($sourceAfter, $includeAfter, $excludeAfter);
@@ -134,6 +138,91 @@ class CompareCommand extends BaseCommand
 		$output->writeln('Time: ' . round($duration, 3) . ' seconds, Memory: ' . round(memory_get_peak_usage() / 1024 / 1024, 3) . ' MB');
 
 		return 0;
+	}
+
+	/**
+	 * @param \Symfony\Component\Console\Input\InputInterface $input
+	 * @param string|null $sourceBefore
+	 * @param string|null $sourceAfter
+	 * @param string|null $includeBefore
+	 * @param string|null $includeAfter
+	 * @param string|null $excludeBefore
+	 * @param string|null $excludeAfter
+	 * @return void
+	 */
+	protected function applyComposerConfiguration(InputInterface $input, ?string $sourceBefore, ?string $sourceAfter, ?string &$includeBefore, ?string &$includeAfter, ?string &$excludeBefore, ?string &$excludeAfter): void
+	{
+		$composerRequested = false;
+		$composerOption = null;
+		if (method_exists($input, 'hasParameterOption') && $input->hasParameterOption('--composer', true)) {
+			$composerRequested = true;
+			$composerOption = $input->getOption('composer');
+		} else {
+			$configuredComposer = $this->config->get('composer');
+			if ($configuredComposer !== null && $configuredComposer !== false) {
+				$composerRequested = true;
+				$composerOption = $configuredComposer;
+			}
+		}
+		if ( ! $composerRequested) {
+			return;
+		}
+
+		$autoloadBefore = null;
+		$autoloadAfter = null;
+		if (is_string($composerOption) && trim($composerOption) !== '') {
+			$autoload = ComposerAutoload::fromFile($composerOption);
+			$autoloadBefore = $autoload;
+			$autoloadAfter = $autoload;
+		} elseif ($composerOption === null || $composerOption === true || $composerOption === '') {
+			$beforeComposer = rtrim((string) $sourceBefore, '/\\').DIRECTORY_SEPARATOR.'composer.json';
+			$afterComposer = rtrim((string) $sourceAfter, '/\\').DIRECTORY_SEPARATOR.'composer.json';
+			if (is_file($beforeComposer)) {
+				$autoloadBefore = ComposerAutoload::fromFile($beforeComposer);
+			}
+			if (is_file($afterComposer)) {
+				$autoloadAfter = ComposerAutoload::fromFile($afterComposer);
+			}
+			if ($autoloadBefore === null) {
+				$autoloadBefore = $autoloadAfter;
+			}
+			if ($autoloadAfter === null) {
+				$autoloadAfter = $autoloadBefore;
+			}
+			if ($autoloadBefore === null || $autoloadAfter === null) {
+				throw new RuntimeException('Could not find composer.json in source-before or source-after.');
+			}
+		} else {
+			throw new InvalidArgumentException('The composer option must be a path to a composer.json file or be passed without a value.');
+		}
+
+		if ($includeBefore === null || $includeBefore === '') {
+			$includeBefore = $this->includePathsFromComposer($autoloadBefore);
+		}
+		if ($includeAfter === null || $includeAfter === '') {
+			$includeAfter = $this->includePathsFromComposer($autoloadAfter);
+		}
+		if ($excludeBefore === null || $excludeBefore === '') {
+			$excludeBefore = $this->excludePathsFromComposer($autoloadBefore);
+		}
+		if ($excludeAfter === null || $excludeAfter === '') {
+			$excludeAfter = $this->excludePathsFromComposer($autoloadAfter);
+		}
+	}
+
+	protected function includePathsFromComposer(ComposerAutoload $autoload): ?string
+	{
+		if ($autoload->includesRoot()) {
+			return null;
+		}
+		$paths = $autoload->getIncludePaths();
+		return $paths === [] ? null : implode(',', $paths);
+	}
+
+	protected function excludePathsFromComposer(ComposerAutoload $autoload): ?string
+	{
+		$paths = $autoload->getExcludePaths();
+		return $paths === [] ? null : implode(',', $paths);
 	}
 
 	/**

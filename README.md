@@ -147,6 +147,7 @@ The following additional output options are available:
 * `--to-file=report.txt` writes the text report to a file
 * `--to-html=report` writes an HTML report (`index.html` and `style.css`) to a folder
 * `--to-json=report.json` writes the report as JSON
+* `--composer` auto-detects `composer.json` in the source folders and uses `autoload` paths for includes and `autoload-dev` paths for excludes; pass `--composer path/to/composer.json` to specify the file explicitly
 
 Files that cannot be parsed are skipped and listed as parse errors in the output.
 

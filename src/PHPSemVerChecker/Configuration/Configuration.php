@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace PHPSemVerChecker\Configuration;
 
-use Noodlehaus\Config;
 use PHPSemVerChecker\SemanticVersioning\Level;
 
 class Configuration
@@ -13,24 +12,35 @@ class Configuration
 	 */
 	protected $mapping = [];
 	/**
-	 * @var \Noodlehaus\Config
+	 * @var array
+	 */
+	protected $fileMapping = [];
+	/**
+	 * @var \PHPSemVerChecker\Configuration\Config
 	 */
 	protected $config;
 
 	/**
 	 * @param string|array $path
-	 * @throws \Noodlehaus\Exception\EmptyDirectoryException
 	 */
 	public function __construct($path)
 	{
 		$this->config = new Config($path);
-		$this->extractMapping($this->get('level.mapping', []));
+		$mapping = $this->get('level.mapping', []);
+		if ( ! is_array($mapping)) {
+			throw new \InvalidArgumentException('level.mapping must be a map of rule codes to levels.');
+		}
+		$fileMapping = $this->get('level.file-mapping', []);
+		if ( ! is_array($fileMapping)) {
+			throw new \InvalidArgumentException('level.file-mapping must be a map of patterns to rule mappings.');
+		}
+		$this->extractMapping($mapping);
+		$this->extractFileMapping($fileMapping);
 	}
 
 	/**
 	 * @param string|array $file
 	 * @return \PHPSemVerChecker\Configuration\Configuration
-	 * @throws \Noodlehaus\Exception\EmptyDirectoryException
 	 */
 	public static function fromFile($file): Configuration
 	{
@@ -40,7 +50,6 @@ class Configuration
 	/**
 	 * @param string $name
 	 * @return \PHPSemVerChecker\Configuration\Configuration
-	 * @throws \Noodlehaus\Exception\EmptyDirectoryException
 	 */
 	public static function defaults(string $name): Configuration
 	{
@@ -52,10 +61,50 @@ class Configuration
 	 */
 	protected function extractMapping(array $mapping)
 	{
-		foreach ($mapping as &$level) {
-			$level = Level::fromString($level);
+		foreach ($mapping as $code => $level) {
+			$mapping[$code] = self::parseLevel($level, sprintf('level mapping for %s', $code));
 		}
 		$this->mapping = $mapping;
+	}
+
+	/**
+	 * @param array $fileMapping
+	 */
+	protected function extractFileMapping(array $fileMapping)
+	{
+		$mapping = [];
+		foreach ($fileMapping as $pattern => $overrides) {
+			if ( ! is_string($pattern) || @preg_match($pattern, '') === false) {
+				throw new \InvalidArgumentException(sprintf('Invalid file mapping pattern: %s', $pattern));
+			}
+			if ( ! is_array($overrides)) {
+				throw new \InvalidArgumentException(sprintf('File mapping for pattern %s must be a map of rule codes to levels.', $pattern));
+			}
+			$mapping[$pattern] = [];
+			foreach ($overrides as $code => $level) {
+				$mapping[$pattern][$code] = self::parseLevel($level, sprintf('file mapping for %s in %s', $code, $pattern));
+			}
+		}
+		$this->fileMapping = $mapping;
+	}
+
+	/**
+	 * @param mixed  $level
+	 * @param string $description
+	 * @return int
+	 */
+	private static function parseLevel($level, string $description): int
+	{
+		if (is_int($level)) {
+			if (in_array($level, [Level::NONE, Level::PATCH, Level::MINOR, Level::MAJOR], true)) {
+				return $level;
+			}
+			throw new \InvalidArgumentException(sprintf('Invalid %s: %d', $description, $level));
+		}
+		if ( ! is_string($level) || ! in_array(strtoupper($level), ['NONE', 'PATCH', 'MINOR', 'MAJOR'], true)) {
+			throw new \InvalidArgumentException(sprintf('Invalid %s: %s', $description, is_scalar($level) ? (string) $level : gettype($level)));
+		}
+		return Level::fromString($level);
 	}
 
 	/**
@@ -67,10 +116,17 @@ class Configuration
 	}
 
 	/**
+	 * @return array
+	 */
+	public function getFileLevelMapping(): array
+	{
+		return $this->fileMapping;
+	}
+
+	/**
 	 * @param string     $key
 	 * @param mixed|null $default
 	 * @return array|mixed|null
-	 *@see \Noodlehaus\Config::get
 	 */
 	public function get(string $key, $default = null)
 	{
@@ -80,7 +136,6 @@ class Configuration
 	/**
 	 * @param string $key
 	 * @param mixed  $value
-		  *@see \Noodlehaus\Config::set
 	 */
 	public function set(string $key, $value)
 	{

@@ -280,12 +280,30 @@ class LevelMapping
 	];
 
 	/**
-	 * @param string $code
+	 * @var array
+	 */
+	protected static $baseMapping;
+	/**
+	 * @var array<string, array<string, int>>
+	 */
+	protected static $fileMapping = [];
+
+	/**
+	 * @param string      $code
+	 * @param string|null $location
 	 * @return int
 	 */
-	public static function getLevelForCode(string $code): int
+	public static function getLevelForCode(string $code, ?string $location = null): int
 	{
-		return static::$mapping[$code];
+		$level = static::$mapping[$code];
+		if ($location !== null && static::$fileMapping !== []) {
+			foreach (static::$fileMapping as $pattern => $overrides) {
+				if (preg_match($pattern, $location) === 1 && isset($overrides[$code])) {
+					$level = $overrides[$code];
+				}
+			}
+		}
+		return $level;
 	}
 
 	/**
@@ -293,8 +311,28 @@ class LevelMapping
 	 */
 	public static function setOverrides(array $mapping)
 	{
+		if (static::$baseMapping === null) {
+			static::$baseMapping = static::$mapping;
+		}
+		static::$mapping = static::$baseMapping;
 		foreach ($mapping as $code => $level) {
 			static::$mapping[$code] = $level;
 		}
+	}
+
+	/**
+	 * @param array<string, array<string, int>> $mapping
+	 */
+	public static function setFileOverrides(array $mapping)
+	{
+		static::$fileMapping = $mapping;
+	}
+
+	/**
+	 * @return bool
+	 */
+	public static function hasFileOverrides(): bool
+	{
+		return static::$fileMapping !== [];
 	}
 }

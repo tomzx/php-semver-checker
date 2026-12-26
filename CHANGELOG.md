@@ -10,9 +10,12 @@ This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 * Supertype-aware method rules: added/removed methods that exist in a supertype report PATCH (V253-V266), and class parent changes that preserve all methods report PATCH (V267)
 * Report options: `--levels` filters and orders displayed levels, `--to-file` writes the text report to a file, and `--to-html` writes an HTML report to a folder
 * `compare` skips files that fail to parse and reports them as parse errors instead of aborting
+* Per-file level overrides through `level.file-mapping` regular expression patterns
+* `--composer` option infers include and exclude paths from `composer.json` `autoload` and `autoload-dev` sections
 
 ### Changed
 * All files are now scanned during comparison so supertype information from unchanged files is available
+* Replaced the `hassankhan/config` dependency with an internal configuration loader supporting JSON, YAML, and PHP files
 
 ## <a name="v0.18.0"></a>v0.18.0 (2026-12-26)
 [Full Changelog](https://github.com/tomzx/php-semver-checker/compare/v0.17.0...v0.18.0)

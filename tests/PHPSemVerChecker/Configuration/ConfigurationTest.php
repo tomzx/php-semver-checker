@@ -41,4 +41,50 @@ class ConfigurationTest extends TestCase
 		$this->assertEquals($levelMapping['V001'], Level::PATCH);
 		$this->assertEquals($levelMapping['V006'], Level::MAJOR);
 	}
+
+	public function testGetFileLevelMapping()
+	{
+		$path = sys_get_temp_dir().'/psvc-config-'.uniqid().'.json';
+		file_put_contents($path, json_encode([
+			'level' => [
+				'file-mapping' => [
+					'#Console/Commands/#' => ['V006' => 'MINOR', 'V010' => 'PATCH'],
+				],
+			],
+		]));
+
+		try {
+			$config = new Configuration($path);
+			$fileMapping = $config->getFileLevelMapping();
+
+			$this->assertSame([
+				'#Console/Commands/#' => [
+					'V006' => Level::MINOR,
+					'V010' => Level::PATCH,
+				],
+			], $fileMapping);
+		} finally {
+			unlink($path);
+		}
+	}
+
+	public function testInvalidFileMappingPatternThrows()
+	{
+		$path = sys_get_temp_dir().'/psvc-config-'.uniqid().'.json';
+		file_put_contents($path, json_encode([
+			'level' => [
+				'file-mapping' => [
+					'not-a-valid-regex' => ['V006' => 'MINOR'],
+				],
+			],
+		]));
+
+		try {
+			$this->expectException(\InvalidArgumentException::class);
+			$this->expectExceptionMessage('Invalid file mapping pattern:');
+			new Configuration($path);
+		} finally {
+			unlink($path);
+		}
+	}
 }

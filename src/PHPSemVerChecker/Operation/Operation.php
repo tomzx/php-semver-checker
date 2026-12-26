@@ -44,6 +44,9 @@ abstract class Operation
 	 */
 	public function getLevel(): int
 	{
+		if (LevelMapping::hasFileOverrides()) {
+			return LevelMapping::getLevelForCode($this->getCode(), $this->getLocation());
+		}
 		return LevelMapping::getLevelForCode($this->getCode());
 	}
 
