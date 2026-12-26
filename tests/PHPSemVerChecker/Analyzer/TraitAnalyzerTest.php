@@ -7,8 +7,10 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Const_;
 use PhpParser\Node\Stmt\Trait_;
+use PhpParser\Node\Stmt\TraitUse;
 use PHPSemVerChecker\Analyzer\TraitAnalyzer;
 use PHPSemVerChecker\Configuration\LevelMapping;
 use PHPSemVerChecker\Registry\Registry;
@@ -244,5 +246,63 @@ class TraitAnalyzerTest extends TestCase {
 			[Class_::MODIFIER_PUBLIC, Class_::MODIFIER_PROTECTED, 'V251'],
 			[Class_::MODIFIER_PROTECTED, Class_::MODIFIER_PUBLIC, 'V252'],
 		];
+	}
+
+	public function testTraitMethodAddedExistsInUsedTrait()
+	{
+		$before = new Registry();
+		$after = new Registry();
+
+		$baseTrait = new Trait_('base', [
+			'stmts' => [new ClassMethod('foo')],
+		]);
+		$before->addTrait($baseTrait);
+		$before->addTrait(new Trait_('child', [
+			'stmts' => [new TraitUse([new Name('base')])],
+		]));
+
+		$after->addTrait($baseTrait);
+		$after->addTrait(new Trait_('child', [
+			'stmts' => [
+				new TraitUse([new Name('base')]),
+				new ClassMethod('foo'),
+			],
+		]));
+
+		$analyzer = new TraitAnalyzer();
+		$report = $analyzer->analyze($before, $after);
+
+		Assert::assertDifference($report, 'trait', Level::PATCH);
+		$this->assertSame('V261', $report['trait'][Level::PATCH][0]->getCode());
+		$this->assertSame('child::foo', $report['trait'][Level::PATCH][0]->getTarget());
+	}
+
+	public function testTraitMethodRemovedExistsInUsedTrait()
+	{
+		$before = new Registry();
+		$after = new Registry();
+
+		$baseTrait = new Trait_('base', [
+			'stmts' => [new ClassMethod('foo')],
+		]);
+		$before->addTrait($baseTrait);
+		$before->addTrait(new Trait_('child', [
+			'stmts' => [
+				new TraitUse([new Name('base')]),
+				new ClassMethod('foo'),
+			],
+		]));
+
+		$after->addTrait($baseTrait);
+		$after->addTrait(new Trait_('child', [
+			'stmts' => [new TraitUse([new Name('base')])],
+		]));
+
+		$analyzer = new TraitAnalyzer();
+		$report = $analyzer->analyze($before, $after);
+
+		Assert::assertDifference($report, 'trait', Level::PATCH);
+		$this->assertSame('V264', $report['trait'][Level::PATCH][0]->getCode());
+		$this->assertSame('child::foo', $report['trait'][Level::PATCH][0]->getTarget());
 	}
 }

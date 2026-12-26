@@ -21,6 +21,10 @@ class JsonReporter
 	 * @var \PHPSemVerChecker\Wrapper\Filesystem
 	 */
 	protected $filesystem;
+	/**
+	 * @var int[]
+	 */
+	protected $levels;
 
 	/**
 	 * @param \PHPSemVerChecker\Report\Report      $report
@@ -32,6 +36,18 @@ class JsonReporter
 		$this->report = $report;
 		$this->path = $path;
 		$this->filesystem = $filesystem ?: new Filesystem();
+		$this->levels = Level::asList('desc');
+	}
+
+	/**
+	 * @param int[] $levels
+	 * @return $this
+	 */
+	public function setLevels(array $levels): JsonReporter
+	{
+		$this->levels = $levels;
+
+		return $this;
 	}
 
 	/**
@@ -45,6 +61,7 @@ class JsonReporter
 
 		$contexts = [
 			'class',
+			'enum',
 			'function',
 			'interface',
 			'trait',
@@ -52,7 +69,10 @@ class JsonReporter
 
 		$differences = $this->report->getDifferences();
 		foreach ($contexts as $context) {
-			foreach (Level::asList('desc') as $level) {
+			if ( ! isset($differences[$context])) {
+				continue;
+			}
+			foreach ($this->levels as $level) {
 				$reportForLevel = $differences[$context][$level];
 				/** @var \PHPSemVerChecker\Operation\Operation $operation */
 				foreach ($reportForLevel as $operation) {

@@ -14,6 +14,7 @@ use PHPSemVerChecker\Operation\ClassFinalRemoved;
 use PHPSemVerChecker\Operation\ClassInterfaceAdded;
 use PHPSemVerChecker\Operation\ClassInterfaceRemoved;
 use PHPSemVerChecker\Operation\ClassParentChanged;
+use PHPSemVerChecker\Operation\ClassParentChangedMethodsPreserved;
 use PHPSemVerChecker\Operation\ClassReadonlyAdded;
 use PHPSemVerChecker\Operation\ClassReadonlyRemoved;
 use PHPSemVerChecker\Operation\ClassRemoved;
@@ -92,10 +93,12 @@ class ClassAnalyzer
 				}
 
 				$this->compareClassModifiers($report, $fileBefore, $classBefore, $fileAfter, $classAfter);
-				$this->compareInheritance($report, $fileBefore, $classBefore, $fileAfter, $classAfter);
+				$this->compareInheritance($report, $registryBefore, $registryAfter, $fileBefore, $classBefore, $fileAfter, $classAfter);
 
+				$supertypeMethodsBefore = SupertypeResolver::getSupertypeMethodNames($registryBefore, $classBefore);
+				$supertypeMethodsAfter = SupertypeResolver::getSupertypeMethodNames($registryAfter, $classAfter);
 				$analyzers = [
-					new ClassMethodAnalyzer('class', $fileBefore, $fileAfter, $this->getSupertypeConstructor($registryBefore, $registryAfter, $classAfter)),
+					new ClassMethodAnalyzer('class', $fileBefore, $fileAfter, $this->getSupertypeConstructor($registryBefore, $registryAfter, $classAfter), $supertypeMethodsBefore, $supertypeMethodsAfter),
 					new PropertyAnalyzer('class', $fileBefore, $fileAfter),
 					new ConstantAnalyzer('class', $fileBefore, $fileAfter),
 				];
@@ -152,19 +155,25 @@ class ClassAnalyzer
 	 * report changes to the parent class and the implemented
 	 * interfaces.
 	 *
-	 * @param \PHPSemVerChecker\Report\Report $report
-	 * @param string|null                     $fileBefore
-	 * @param \PhpParser\Node\Stmt\Class_     $classBefore
-	 * @param string|null                     $fileAfter
-	 * @param \PhpParser\Node\Stmt\Class_     $classAfter
+	 * @param \PHPSemVerChecker\Report\Report    $report
+	 * @param \PHPSemVerChecker\Registry\Registry $registryBefore
+	 * @param \PHPSemVerChecker\Registry\Registry $registryAfter
+	 * @param string|null                        $fileBefore
+	 * @param \PhpParser\Node\Stmt\Class_        $classBefore
+	 * @param string|null                        $fileAfter
+	 * @param \PhpParser\Node\Stmt\Class_        $classAfter
 	 * @return void
 	 */
-	protected function compareInheritance(Report $report, ?string $fileBefore, Class_ $classBefore, ?string $fileAfter, Class_ $classAfter): void
+	protected function compareInheritance(Report $report, Registry $registryBefore, Registry $registryAfter, ?string $fileBefore, Class_ $classBefore, ?string $fileAfter, Class_ $classAfter): void
 	{
 		$parentBefore = $classBefore->extends !== null ? $classBefore->extends->toString() : null;
 		$parentAfter = $classAfter->extends !== null ? $classAfter->extends->toString() : null;
 		if ($parentBefore !== $parentAfter) {
-			$report->addClass(new ClassParentChanged($fileBefore, $classBefore, $fileAfter, $classAfter));
+			if ($parentBefore !== null && $this->areParentMethodsPreserved($registryBefore, $registryAfter, $classBefore, $classAfter)) {
+				$report->addClass(new ClassParentChangedMethodsPreserved($fileBefore, $classBefore, $fileAfter, $classAfter));
+			} else {
+				$report->addClass(new ClassParentChanged($fileBefore, $classBefore, $fileAfter, $classAfter));
+			}
 		}
 
 		$interfacesBefore = array_map(static fn ($interface) => $interface->toString(), $classBefore->implements);
@@ -176,6 +185,27 @@ class ClassAnalyzer
 		if (array_diff($interfacesAfter, $interfacesBefore)) {
 			$report->addClass(new ClassInterfaceAdded($fileBefore, $classBefore, $fileAfter, $classAfter));
 		}
+	}
+
+	/**
+	 * Determine whether all public/protected methods inherited from the
+	 * previous parent hierarchy are still concretely available on the class
+	 * after its parent changed.
+	 */
+	protected function areParentMethodsPreserved(Registry $registryBefore, Registry $registryAfter, Class_ $classBefore, Class_ $classAfter): bool
+	{
+		$parentMethods = SupertypeResolver::getParentChainMethodNames($registryBefore, $classBefore);
+		if ($parentMethods === null) {
+			return false;
+		}
+
+		$afterMethods = SupertypeResolver::getConcreteMethodNames($registryAfter, $classAfter);
+		foreach ($parentMethods as $methodName => $_) {
+			if ( ! isset($afterMethods[$methodName])) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**

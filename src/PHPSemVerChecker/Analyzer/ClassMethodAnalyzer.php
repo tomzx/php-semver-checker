@@ -9,6 +9,7 @@ use PHPSemVerChecker\Comparator\Implementation;
 use PHPSemVerChecker\Comparator\Signature;
 use PHPSemVerChecker\Comparator\Type;
 use PHPSemVerChecker\Operation\ClassMethodAdded;
+use PHPSemVerChecker\Operation\ClassMethodAddedInSupertype;
 use PHPSemVerChecker\Operation\ClassMethodCaseChanged;
 use PHPSemVerChecker\Operation\ClassMethodImplementationChanged;
 use PHPSemVerChecker\Operation\ClassMethodOperationUnary;
@@ -21,6 +22,7 @@ use PHPSemVerChecker\Operation\ClassMethodParameterRemoved;
 use PHPSemVerChecker\Operation\ClassMethodParameterTypingAdded;
 use PHPSemVerChecker\Operation\ClassMethodParameterTypingRemoved;
 use PHPSemVerChecker\Operation\ClassMethodRemoved;
+use PHPSemVerChecker\Operation\ClassMethodRemovedInSupertype;
 use PHPSemVerChecker\Operation\ConstructorAdded;
 use PHPSemVerChecker\Operation\MethodAbstractAdded;
 use PHPSemVerChecker\Operation\MethodAbstractRemoved;
@@ -61,19 +63,35 @@ class ClassMethodAnalyzer
 	 * @var null|\PhpParser\Node\Stmt\ClassMethod
 	 */
 	protected $supertypeConstructor;
+	/**
+	 * Lowercase method names provided by supertypes before the change.
+	 *
+	 * @var array<string, bool>
+	 */
+	protected $supertypeMethodsBefore;
+	/**
+	 * Lowercase method names provided by supertypes after the change.
+	 *
+	 * @var array<string, bool>
+	 */
+	protected $supertypeMethodsAfter;
 
 	/**
 	 * @param string                                    $context
 	 * @param string|null                               $fileBefore
 	 * @param string|null                               $fileAfter
 	 * @param \PhpParser\Node\Stmt\ClassMethod|null     $supertypeConstructor
+	 * @param array<string, bool>                       $supertypeMethodsBefore
+	 * @param array<string, bool>                       $supertypeMethodsAfter
 	 */
-	public function __construct(string $context, ?string $fileBefore = null, ?string $fileAfter = null, ?ClassMethod $supertypeConstructor = null)
+	public function __construct(string $context, ?string $fileBefore = null, ?string $fileAfter = null, ?ClassMethod $supertypeConstructor = null, array $supertypeMethodsBefore = [], array $supertypeMethodsAfter = [])
 	{
 		$this->context = $context;
 		$this->fileBefore = $fileBefore;
 		$this->fileAfter = $fileAfter;
 		$this->supertypeConstructor = $supertypeConstructor;
+		$this->supertypeMethodsBefore = $supertypeMethodsBefore;
+		$this->supertypeMethodsAfter = $supertypeMethodsAfter;
 	}
 
 	/**
@@ -109,7 +127,10 @@ class ClassMethodAnalyzer
 		// Removed methods can either be implemented in parent classes or not exist anymore
 		foreach ($methodsRemoved as $method) {
 			$methodBefore = $methodsBeforeKeyed[$method];
-			$data = new ClassMethodRemoved($this->context, $this->fileBefore, $contextBefore, $methodBefore);
+			$operation = isset($this->supertypeMethodsAfter[$method]) && $method !== '__construct'
+				? ClassMethodRemovedInSupertype::class
+				: ClassMethodRemoved::class;
+			$data = new $operation($this->context, $this->fileBefore, $contextBefore, $methodBefore);
 			$report->add($this->context, $data);
 		}
 
@@ -200,6 +221,8 @@ class ClassMethodAnalyzer
 			$methodAfter = $methodsAfterKeyed[strtolower($method)];
 			if ($this->isNewMismatchedSupertypeConstructor($methodAfter)) {
 				$data = new ConstructorAdded($this->context, $this->fileAfter, $contextAfter, $methodAfter);
+			} elseif (isset($this->supertypeMethodsBefore[$method]) && $method !== '__construct') {
+				$data = new ClassMethodAddedInSupertype($this->context, $this->fileAfter, $contextAfter, $methodAfter);
 			} else {
 				$data = new ClassMethodAdded($this->context, $this->fileAfter, $contextAfter, $methodAfter);
 			}

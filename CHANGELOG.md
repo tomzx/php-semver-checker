@@ -20,6 +20,9 @@ This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 * Enum support: enums are now scanned and enum rules implemented (V234-V241)
 * Trait constant rules: added/removed (V244-V249), value changed (V250), and visibility narrowed/widened (V251, V252)
 * Enum methods and constants are now analyzed
+* Supertype-aware method rules: added/removed methods that exist in a supertype report PATCH (V253-V266), and class parent changes that preserve all methods report PATCH (V267)
+* Report options: `--levels` filters and orders displayed levels, `--to-file` writes the text report to a file, and `--to-html` writes an HTML report to a folder
+* `compare` skips files that fail to parse and reports them as parse errors instead of aborting
 
 ### Changed
 * V018 (final class protected method added) level changed from MINOR to PATCH as agreed in issue #49
@@ -28,6 +31,7 @@ This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 * Bumped nikic/php-parser to ^5.9 to support PHP 8.6 and added PHP 8.6 to CI checks
 * Updated CI workflow to the latest GitHub Actions versions
 * Automated the release process with `scripts/release.php` and changelog-derived GitHub release notes
+* All files are now scanned during comparison so supertype information from unchanged files is available
 
 ### Fixed
 * Class/trait/interface name case changed (V154, V155, V153) no longer reported when another change occurred on the same declaration

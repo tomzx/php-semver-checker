@@ -78,8 +78,10 @@ class TraitAnalyzer
 					);
 				}
 
+				$supertypeMethodsBefore = SupertypeResolver::getSupertypeMethodNames($registryBefore, $traitBefore);
+				$supertypeMethodsAfter = SupertypeResolver::getSupertypeMethodNames($registryAfter, $traitAfter);
 				$analyzers = [
-					new ClassMethodAnalyzer('trait', $fileBefore, $fileAfter),
+					new ClassMethodAnalyzer('trait', $fileBefore, $fileAfter, null, $supertypeMethodsBefore, $supertypeMethodsAfter),
 					new PropertyAnalyzer('trait', $fileBefore, $fileAfter),
 					new ConstantAnalyzer('trait', $fileBefore, $fileAfter),
 				];

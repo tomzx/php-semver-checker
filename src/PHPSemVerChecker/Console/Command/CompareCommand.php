@@ -6,14 +6,19 @@ namespace PHPSemVerChecker\Console\Command;
 use PHPSemVerChecker\Analyzer\Analyzer;
 use PHPSemVerChecker\Filter\SourceFilter;
 use PHPSemVerChecker\Finder\Finder;
+use PHPSemVerChecker\Reporter\HtmlReporter;
 use PHPSemVerChecker\Reporter\JsonReporter;
 use PHPSemVerChecker\Reporter\Reporter;
 use PHPSemVerChecker\Scanner\ProgressScanner;
 use PHPSemVerChecker\Scanner\Scanner;
+use PHPSemVerChecker\SemanticVersioning\Level;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Output\StreamOutput;
 
 class CompareCommand extends BaseCommand
 {
@@ -33,8 +38,11 @@ class CompareCommand extends BaseCommand
 				new InputOption('exclude-before', null, InputOption::VALUE_REQUIRED, 'List of paths to exclude <info>(comma separated)</info>'),
 				new InputOption('exclude-after', null, InputOption::VALUE_REQUIRED, 'List of paths to exclude <info>(comma separated)</info>'),
 				new InputOption('full-path', null, InputOption::VALUE_NONE, 'Display the full path to the file instead of the relative path'),
+				new InputOption('levels', null, InputOption::VALUE_REQUIRED, 'Comma-separated levels to display (major, minor, patch)'),
 				new InputOption('config', null, InputOption::VALUE_REQUIRED, 'A configuration file to configure php-semver-checker'),
-				new InputOption('to-json', null, InputOption::VALUE_REQUIRED, 'Output the result to a JSON file')
+				new InputOption('to-json', null, InputOption::VALUE_REQUIRED, 'Output the result to a JSON file'),
+				new InputOption('to-file', null, InputOption::VALUE_REQUIRED, 'Output the result to a text file'),
+				new InputOption('to-html', null, InputOption::VALUE_REQUIRED, 'Output the result to an HTML report folder')
 			]);
 	}
 
@@ -62,7 +70,7 @@ class CompareCommand extends BaseCommand
 		$sourceAfter = $finder->findFromString($sourceAfter, $includeAfter, $excludeAfter);
 
 		$sourceFilter = new SourceFilter();
-		$identicalCount = $sourceFilter->filter($sourceBefore, $sourceAfter);
+		$identicalCount = $sourceFilter->countIdentical($sourceBefore, $sourceAfter);
 
 		$progress = new ProgressScanner($output);
 		$progress->addJob($this->config->get('source-before'), $sourceBefore, $scannerBefore);
@@ -72,17 +80,52 @@ class CompareCommand extends BaseCommand
 		$registryBefore = $scannerBefore->getRegistry();
 		$registryAfter = $scannerAfter->getRegistry();
 
+		$levels = $this->parseLevels($this->config->get('levels'));
+
 		$analyzer = new Analyzer();
 		$report = $analyzer->analyze($registryBefore, $registryAfter);
 
+		$skippedFiles = $progress->getSkippedFiles();
+		if ($skippedFiles !== []) {
+			$output->writeln('');
+			$output->writeln('<comment>Some files could not be parsed and were skipped:</comment>');
+			foreach ($skippedFiles as $filePath => $message) {
+				$output->writeln(sprintf(' - %s', $message));
+			}
+		}
+
 		$reporter = new Reporter($report);
 		$reporter->setFullPath((bool)$this->config->get('full-path'));
+		$reporter->setLevels($levels);
 		$reporter->output($output);
+
+		$toFile = $this->config->get('to-file');
+		if ($toFile) {
+			$handle = @fopen($toFile, 'w');
+			if ($handle === false) {
+				throw new RuntimeException(sprintf('Could not open %s for writing.', $toFile));
+			}
+			try {
+				$fileOutput = new StreamOutput($handle, OutputInterface::VERBOSITY_NORMAL, false);
+				$reporter->output($fileOutput);
+			} finally {
+				fclose($handle);
+			}
+		}
 
 		$toJson = $this->config->get('to-json');
 		if ($toJson) {
 			$jsonReporter = new JsonReporter($report, $toJson);
+			$jsonReporter->setLevels($levels);
 			$jsonReporter->output();
+		}
+
+		$toHtml = $this->config->get('to-html');
+		if ($toHtml) {
+			$htmlReporter = new HtmlReporter($report, $toHtml);
+			$htmlReporter->setFullPath((bool)$this->config->get('full-path'));
+			$htmlReporter->setLevels($levels);
+			$htmlReporter->output();
 		}
 
 		$duration = microtime(true) - $startTime;
@@ -91,5 +134,42 @@ class CompareCommand extends BaseCommand
 		$output->writeln('Time: ' . round($duration, 3) . ' seconds, Memory: ' . round(memory_get_peak_usage() / 1024 / 1024, 3) . ' MB');
 
 		return 0;
+	}
+
+	/**
+	 * @param mixed $value
+	 * @return int[]
+	 */
+	protected function parseLevels($value): array
+	{
+		if ($value === null || $value === '' || $value === []) {
+			return Level::asList('desc');
+		}
+
+		if (is_string($value)) {
+			$names = preg_split('/\s*,\s*/', trim($value), -1, PREG_SPLIT_NO_EMPTY);
+		} elseif (is_array($value)) {
+			$names = $value;
+		} else {
+			throw new InvalidArgumentException('The levels option must be a comma-separated list of level names.');
+		}
+
+		$levels = [];
+		foreach ($names as $name) {
+			$normalized = strtoupper(trim((string)$name));
+			if ( ! in_array($normalized, ['MAJOR', 'MINOR', 'PATCH'], true)) {
+				throw new InvalidArgumentException(sprintf('Unknown level "%s". Allowed levels are major, minor, and patch.', $name));
+			}
+			$level = Level::fromString($normalized);
+			if ( ! in_array($level, $levels, true)) {
+				$levels[] = $level;
+			}
+		}
+
+		if ($levels === []) {
+			throw new InvalidArgumentException('At least one level must be provided.');
+		}
+
+		return $levels;
 	}
 }

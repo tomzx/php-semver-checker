@@ -5,6 +5,7 @@ namespace PHPSemVerChecker\Scanner;
 
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Output\OutputInterface;
+use RuntimeException;
 
 /**
  * ProgressScanner helps run and display the progress of a scan job.
@@ -27,6 +28,12 @@ class ProgressScanner
 	 * @var \Symfony\Component\Console\Helper\ProgressBar
 	 */
 	private $progressBar;
+	/**
+	 * Files that could not be parsed, indexed by job name and file path.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	private $skippedFiles = [];
 
 	/**
 	 * @param \Symfony\Component\Console\Output\OutputInterface $output
@@ -68,12 +75,30 @@ class ProgressScanner
 		$progress->setMessage('Scanning ' . $jobName);
 		$scanner = $this->scanners[$jobName];
 		foreach ($this->fileLists[$jobName] as $filePath) {
-			$scanner->scan($filePath);
+			try {
+				$scanner->scan($filePath);
+			} catch (RuntimeException $exception) {
+				$this->skippedFiles[$jobName][$filePath] = $exception->getMessage();
+			}
 			$progress->advance();
 		}
 		if ($progress->getProgress() === $progress->getMaxSteps()) {
 			$progress->clear();
 		}
+	}
+
+	/**
+	 * @return array<string, string> File path => parse error message
+	 */
+	public function getSkippedFiles(): array
+	{
+		$skippedFiles = [];
+		foreach ($this->skippedFiles as $files) {
+			foreach ($files as $filePath => $message) {
+				$skippedFiles[$filePath] = $message;
+			}
+		}
+		return $skippedFiles;
 	}
 
 	/**

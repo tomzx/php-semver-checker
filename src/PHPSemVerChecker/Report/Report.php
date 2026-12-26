@@ -148,6 +148,22 @@ class Report implements ArrayAccess, IteratorAggregate
 	}
 
 	/**
+	 * @param string $context
+	 * @param int[]  $levels
+	 * @return int
+	 */
+	public function getLevelForContextWithinLevels(string $context, array $levels): int
+	{
+		rsort($levels);
+		foreach ($levels as $level) {
+			if ( ! empty($this->differences[$context][$level])) {
+				return $level;
+			}
+		}
+		return Level::NONE;
+	}
+
+	/**
 	 * @return int
 	 */
 	public function getSuggestedLevel(): int

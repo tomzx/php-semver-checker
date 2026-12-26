@@ -85,8 +85,10 @@ class InterfaceAnalyzer
 
 				$this->compareParents($report, $fileBefore, $interfaceBefore, $fileAfter, $interfaceAfter);
 
+				$supertypeMethodsBefore = SupertypeResolver::getSupertypeMethodNames($registryBefore, $interfaceBefore);
+				$supertypeMethodsAfter = SupertypeResolver::getSupertypeMethodNames($registryAfter, $interfaceAfter);
 				$analyzers = [
-					new ClassMethodAnalyzer('interface', $fileBefore, $fileAfter),
+					new ClassMethodAnalyzer('interface', $fileBefore, $fileAfter, null, $supertypeMethodsBefore, $supertypeMethodsAfter),
 					new ConstantAnalyzer('interface', $fileBefore, $fileAfter),
 				];
 				foreach ($analyzers as $analyzer) {

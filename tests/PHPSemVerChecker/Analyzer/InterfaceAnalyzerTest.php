@@ -6,6 +6,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Stmt\ClassConst;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Const_;
 use PhpParser\Node\Stmt\Interface_;
 use PHPSemVerChecker\Analyzer\InterfaceAnalyzer;
@@ -167,5 +168,61 @@ class InterfaceAnalyzerTest extends TestCase {
 		Assert::assertDifference($report, $context, $expectedLevel);
 		$this->assertSame('V210', $report[$context][$expectedLevel][0]->getCode());
 		$this->assertSame('tmp::VERSION', $report[$context][$expectedLevel][0]->getTarget());
+	}
+
+	public function testInterfaceMethodAddedExistsInSupertype()
+	{
+		$before = new Registry();
+		$after = new Registry();
+
+		$before->addInterface(new Interface_('parent', [
+			'stmts' => [new ClassMethod('foo')],
+		]));
+		$before->addInterface(new Interface_('child', [
+			'extends' => [new Name('parent')],
+		]));
+
+		$after->addInterface(new Interface_('parent', [
+			'stmts' => [new ClassMethod('foo')],
+		]));
+		$after->addInterface(new Interface_('child', [
+			'extends' => [new Name('parent')],
+			'stmts' => [new ClassMethod('foo')],
+		]));
+
+		$analyzer = new InterfaceAnalyzer();
+		$report = $analyzer->analyze($before, $after);
+
+		Assert::assertDifference($report, 'interface', Level::PATCH);
+		$this->assertSame('V259', $report['interface'][Level::PATCH][0]->getCode());
+		$this->assertSame('child::foo', $report['interface'][Level::PATCH][0]->getTarget());
+	}
+
+	public function testInterfaceMethodRemovedExistsInSupertype()
+	{
+		$before = new Registry();
+		$after = new Registry();
+
+		$before->addInterface(new Interface_('parent', [
+			'stmts' => [new ClassMethod('foo')],
+		]));
+		$before->addInterface(new Interface_('child', [
+			'extends' => [new Name('parent')],
+			'stmts' => [new ClassMethod('foo')],
+		]));
+
+		$after->addInterface(new Interface_('parent', [
+			'stmts' => [new ClassMethod('foo')],
+		]));
+		$after->addInterface(new Interface_('child', [
+			'extends' => [new Name('parent')],
+		]));
+
+		$analyzer = new InterfaceAnalyzer();
+		$report = $analyzer->analyze($before, $after);
+
+		Assert::assertDifference($report, 'interface', Level::PATCH);
+		$this->assertSame('V260', $report['interface'][Level::PATCH][0]->getCode());
+		$this->assertSame('child::foo', $report['interface'][Level::PATCH][0]->getTarget());
 	}
 }

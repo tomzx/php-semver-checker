@@ -143,6 +143,13 @@ V220 | MAJOR | Class method parameter by-ref added
 V221 | MAJOR | Class method parameter by-ref removed
 V228 | MAJOR | Class method parameter variadic added
 V229 | MAJOR | Class method parameter variadic removed
+V253 | PATCH | Class public method added (exists in supertype)
+V254 | PATCH | Class protected method added (exists in supertype)
+V255 | PATCH | Class private method added (exists in supertype)
+V256 | PATCH | Class public method removed (exists in supertype)
+V257 | PATCH | Class protected method removed (exists in supertype)
+V258 | PATCH | Class private method removed (exists in supertype)
+V267 | PATCH | Class parent changed with all methods preserved
 
 Final class rules follow two principles:
 
@@ -186,6 +193,8 @@ V222 | MAJOR | Interface method parameter by-ref added
 V223 | MAJOR | Interface method parameter by-ref removed
 V230 | MAJOR | Interface method parameter variadic added
 V231 | MAJOR | Interface method parameter variadic removed
+V259 | PATCH | Interface method added (exists in supertype)
+V260 | PATCH | Interface method removed (exists in supertype)
 
 
 # Trait
@@ -274,6 +283,12 @@ V249 | MAJOR | Trait private constant removed
 V250 | MAJOR | Trait constant value changed
 V251 | MAJOR | Trait constant visibility narrowed
 V252 | MINOR | Trait constant visibility widened
+V261 | PATCH | Trait public method added (exists in supertype)
+V262 | PATCH | Trait protected method added (exists in supertype)
+V263 | PATCH | Trait private method added (exists in supertype)
+V264 | PATCH | Trait public method removed (exists in supertype)
+V265 | PATCH | Trait protected method removed (exists in supertype)
+V266 | PATCH | Trait private method removed (exists in supertype)
 
 
 # Enum

@@ -23,6 +23,10 @@ class Reporter
 	 * @var bool
 	 */
 	protected $fullPath = false;
+	/**
+	 * @var int[]
+	 */
+	protected $levels;
 
 	/**
 	 * @param \PHPSemVerChecker\Report\Report $report
@@ -31,6 +35,7 @@ class Reporter
 	{
 		$this->report = $report;
 		$this->cwd = getcwd();
+		$this->levels = Level::asList('desc');
 	}
 
 	/**
@@ -40,6 +45,17 @@ class Reporter
 	public function setFullPath(bool $fullPath): Reporter
 	{
 		$this->fullPath = $fullPath;
+
+		return $this;
+	}
+
+	/**
+	 * @param int[] $levels
+	 * @return $this
+	 */
+	public function setLevels(array $levels): Reporter
+	{
+		$this->levels = $levels;
 
 		return $this;
 	}
@@ -74,12 +90,13 @@ class Reporter
 	 */
 	protected function outputReport(OutputInterface $output, Report $report, string $context)
 	{
-		if ( ! $report->hasDifferences($context)) {
+		if ( ! $report->hasDifferences($context, $this->levels)) {
 			return;
 		}
 
 		$output->writeln(''); // line clear
-		$output->writeln(ucfirst($context) . ' (' . Level::toString($report->getLevelForContext($context)) . ')');
+		$level = $report->getLevelForContextWithinLevels($context, $this->levels);
+		$output->writeln(ucfirst($context) . ' (' . Level::toString($level) . ')');
 		$this->outputTable($output, $report, $context);
 	}
 
@@ -92,7 +109,7 @@ class Reporter
 	{
 		$table = new Table($output);
 		$table->setHeaders(['Level', 'Location', 'Target', 'Reason', 'Code']);
-		foreach (Level::asList('desc') as $level) {
+		foreach ($this->levels as $level) {
 			$reportForLevel = $report[$context][$level];
 			/** @var \PHPSemVerChecker\Operation\Operation $operation */
 			foreach ($reportForLevel as $operation) {

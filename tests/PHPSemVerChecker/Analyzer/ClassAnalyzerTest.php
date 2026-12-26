@@ -464,4 +464,133 @@ class ClassAnalyzerTest extends TestCase {
 		$this->assertSame('V207', $report['class'][Level::MAJOR][0]->getCode());
 		$this->assertSame('tmp::VERSION', $report['class'][Level::MAJOR][0]->getTarget());
 	}
+
+	public function testClassMethodAddedExistsInSupertype()
+	{
+		$before = new Registry();
+		$after = new Registry();
+
+		$before->addClass(new Class_('parent', [
+			'stmts' => [new ClassMethod('foo')],
+		]));
+		$before->addClass(new Class_('child', [
+			'extends' => new Name('parent'),
+		]));
+
+		$after->addClass(new Class_('parent', [
+			'stmts' => [new ClassMethod('foo')],
+		]));
+		$after->addClass(new Class_('child', [
+			'extends' => new Name('parent'),
+			'stmts' => [new ClassMethod('foo')],
+		]));
+
+		$analyzer = new ClassAnalyzer();
+		$report = $analyzer->analyze($before, $after);
+
+		Assert::assertDifference($report, 'class', Level::PATCH);
+		$this->assertSame('V253', $report['class'][Level::PATCH][0]->getCode());
+		$this->assertSame('child::foo', $report['class'][Level::PATCH][0]->getTarget());
+	}
+
+	public function testClassMethodRemovedExistsInSupertype()
+	{
+		$before = new Registry();
+		$after = new Registry();
+
+		$before->addClass(new Class_('parent', [
+			'stmts' => [new ClassMethod('foo')],
+		]));
+		$before->addClass(new Class_('child', [
+			'extends' => new Name('parent'),
+			'stmts' => [new ClassMethod('foo')],
+		]));
+
+		$after->addClass(new Class_('parent', [
+			'stmts' => [new ClassMethod('foo')],
+		]));
+		$after->addClass(new Class_('child', [
+			'extends' => new Name('parent'),
+		]));
+
+		$analyzer = new ClassAnalyzer();
+		$report = $analyzer->analyze($before, $after);
+
+		Assert::assertDifference($report, 'class', Level::PATCH);
+		$this->assertSame('V256', $report['class'][Level::PATCH][0]->getCode());
+		$this->assertSame('child::foo', $report['class'][Level::PATCH][0]->getTarget());
+	}
+
+	public function testClassParentRemovedWithAllMethodsPreserved()
+	{
+		$before = new Registry();
+		$after = new Registry();
+
+		$before->addClass(new Class_('parent', [
+			'stmts' => [
+				new ClassMethod('foo'),
+				new ClassMethod('bar'),
+			],
+		]));
+		$before->addClass(new Class_('child', [
+			'extends' => new Name('parent'),
+			'stmts' => [
+				new ClassMethod('foo'),
+				new ClassMethod('bar'),
+			],
+		]));
+
+		$after->addClass(new Class_('parent', [
+			'stmts' => [
+				new ClassMethod('foo'),
+				new ClassMethod('bar'),
+			],
+		]));
+		$after->addClass(new Class_('child', [
+			'stmts' => [
+				new ClassMethod('foo'),
+				new ClassMethod('bar'),
+			],
+		]));
+
+		$analyzer = new ClassAnalyzer();
+		$report = $analyzer->analyze($before, $after);
+
+		Assert::assertDifference($report, 'class', Level::PATCH);
+		$this->assertSame('V267', $report['class'][Level::PATCH][0]->getCode());
+		$this->assertSame('child', $report['class'][Level::PATCH][0]->getTarget());
+	}
+
+	public function testClassParentRemovedWithMethodLost()
+	{
+		$before = new Registry();
+		$after = new Registry();
+
+		$before->addClass(new Class_('parent', [
+			'stmts' => [
+				new ClassMethod('foo'),
+				new ClassMethod('bar'),
+			],
+		]));
+		$before->addClass(new Class_('child', [
+			'extends' => new Name('parent'),
+			'stmts' => [new ClassMethod('foo')],
+		]));
+
+		$after->addClass(new Class_('parent', [
+			'stmts' => [
+				new ClassMethod('foo'),
+				new ClassMethod('bar'),
+			],
+		]));
+		$after->addClass(new Class_('child', [
+			'stmts' => [new ClassMethod('foo')],
+		]));
+
+		$analyzer = new ClassAnalyzer();
+		$report = $analyzer->analyze($before, $after);
+
+		Assert::assertDifference($report, 'class', Level::MAJOR);
+		$this->assertSame('V213', $report['class'][Level::MAJOR][0]->getCode());
+	}
 }

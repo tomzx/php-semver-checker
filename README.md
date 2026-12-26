@@ -141,6 +141,15 @@ Trait (MAJOR)
 Time: 1.43 seconds, Memory: 5.123 MB
 ```
 
+The following additional output options are available:
+
+* `--levels=major,minor,patch` filters and orders the levels shown in the report
+* `--to-file=report.txt` writes the text report to a file
+* `--to-html=report` writes an HTML report (`index.html` and `style.css`) to a folder
+* `--to-json=report.json` writes the report as JSON
+
+Files that cannot be parsed are skipped and listed as parse errors in the output.
+
 ## Contributing
 ### Adding new rules
 

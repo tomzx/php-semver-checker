@@ -262,6 +262,21 @@ class LevelMapping
 		'V250' => Level::MAJOR,
 		'V251' => Level::MAJOR,
 		'V252' => Level::MINOR,
+		'V253' => Level::PATCH,
+		'V254' => Level::PATCH,
+		'V255' => Level::PATCH,
+		'V256' => Level::PATCH,
+		'V257' => Level::PATCH,
+		'V258' => Level::PATCH,
+		'V259' => Level::PATCH,
+		'V260' => Level::PATCH,
+		'V261' => Level::PATCH,
+		'V262' => Level::PATCH,
+		'V263' => Level::PATCH,
+		'V264' => Level::PATCH,
+		'V265' => Level::PATCH,
+		'V266' => Level::PATCH,
+		'V267' => Level::PATCH,
 	];
 
 	/**
