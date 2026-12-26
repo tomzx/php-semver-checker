@@ -10,6 +10,7 @@ class ClassMethodAdded extends ClassMethodOperationUnary
 	 */
 	protected $code = [
 		'class'     => ['V015', 'V016', 'V028'],
+		'enum'      => ['V015', 'V016', 'V028'],
 		'interface' => ['V034'],
 		'trait'     => ['V047', 'V048', 'V057'],
 	];
@@ -23,6 +24,7 @@ class ClassMethodAdded extends ClassMethodOperationUnary
 	 */
 	protected $finalCode = [
 		'class' => ['V017', 'V018', 'V030'],
+		'enum' => ['V017', 'V018', 'V030'],
 	];
 	/**
 	 * @var string

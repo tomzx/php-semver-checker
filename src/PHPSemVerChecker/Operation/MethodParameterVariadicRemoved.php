@@ -10,6 +10,7 @@ class MethodParameterVariadicRemoved extends ClassMethodOperationUnary
 	 */
 	protected $code = [
 		'class'     => ['V229', 'V229', 'V229'],
+		'enum'      => ['V229', 'V229', 'V229'],
 		'interface' => ['V231'],
 		'trait'     => ['V233', 'V233', 'V233'],
 	];

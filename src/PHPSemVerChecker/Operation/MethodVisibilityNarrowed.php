@@ -10,6 +10,7 @@ class MethodVisibilityNarrowed extends ClassMethodOperationUnary
 	 */
 	protected $code = [
 		'class'     => ['V148', 'V148', 'V148'],
+		'enum'      => ['V148', 'V148', 'V148'],
 		'trait'     => ['V161', 'V161', 'V161'],
 	];
 	/**

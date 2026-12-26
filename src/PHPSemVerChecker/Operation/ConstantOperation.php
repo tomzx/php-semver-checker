@@ -6,7 +6,9 @@ namespace PHPSemVerChecker\Operation;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassConst;
 use PHPSemVerChecker\Node\Statement\Class_ as PClass;
+use PHPSemVerChecker\Node\Statement\Enum_ as PEnum;
 use PHPSemVerChecker\Node\Statement\Interface_ as PInterface;
+use PHPSemVerChecker\Node\Statement\Trait_ as PTrait;
 
 abstract class ConstantOperation extends Operation
 {
@@ -44,6 +46,10 @@ abstract class ConstantOperation extends Operation
 	{
 		if ($contextNode instanceof \PhpParser\Node\Stmt\Interface_) {
 			$fullyQualifiedName = PInterface::getFullyQualifiedName($contextNode);
+		} elseif ($contextNode instanceof \PhpParser\Node\Stmt\Enum_) {
+			$fullyQualifiedName = PEnum::getFullyQualifiedName($contextNode);
+		} elseif ($contextNode instanceof \PhpParser\Node\Stmt\Trait_) {
+			$fullyQualifiedName = PTrait::getFullyQualifiedName($contextNode);
 		} else {
 			$fullyQualifiedName = PClass::getFullyQualifiedName($contextNode);
 		}

@@ -253,6 +253,15 @@ class LevelMapping
 		'V239' => Level::MAJOR,
 		'V240' => Level::MINOR,
 		'V241' => Level::MAJOR,
+		'V244' => Level::MAJOR,
+		'V245' => Level::MAJOR,
+		'V246' => Level::MAJOR,
+		'V247' => Level::MAJOR,
+		'V248' => Level::MAJOR,
+		'V249' => Level::MAJOR,
+		'V250' => Level::MAJOR,
+		'V251' => Level::MAJOR,
+		'V252' => Level::MINOR,
 	];
 
 	/**

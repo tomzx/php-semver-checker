@@ -10,6 +10,7 @@ class MethodParameterVariadicAdded extends ClassMethodOperationUnary
 	 */
 	protected $code = [
 		'class'     => ['V228', 'V228', 'V228'],
+		'enum'      => ['V228', 'V228', 'V228'],
 		'interface' => ['V230'],
 		'trait'     => ['V232', 'V232', 'V232'],
 	];

@@ -10,6 +10,7 @@ class ClassMethodParameterDefaultRemoved extends ClassMethodOperationUnary
 	 */
 	protected $code = [
 		'class'     => ['V094', 'V095', 'V096'],
+		'enum'      => ['V094', 'V095', 'V096'],
 		'interface' => ['V078'],
 		'trait'     => ['V112', 'V113', 'V114'],
 	];
@@ -23,6 +24,7 @@ class ClassMethodParameterDefaultRemoved extends ClassMethodOperationUnary
 	 */
 	protected $finalCode = [
 		'class' => ['V130', 'V131', 'V132'],
+		'enum' => ['V130', 'V131', 'V132'],
 	];
 	/**
 	 * @var string

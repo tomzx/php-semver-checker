@@ -10,6 +10,7 @@ class MethodReturnTypeAdded extends ClassMethodOperationDelta
 	 */
 	protected $code = [
 		'class'     => ['V139', 'V139', 'V139'],
+		'enum'      => ['V139', 'V139', 'V139'],
 		'interface' => ['V142'],
 		'trait'     => ['V145', 'V145', 'V145'],
 	];

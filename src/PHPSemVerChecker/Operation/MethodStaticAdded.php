@@ -10,6 +10,7 @@ class MethodStaticAdded extends ClassMethodOperationUnary
 	 */
 	protected $code = [
 		'class'     => ['V167', 'V167', 'V167'],
+		'enum'      => ['V167', 'V167', 'V167'],
 		'interface' => ['V171'],
 		'trait'     => ['V169', 'V169', 'V169'],
 	];

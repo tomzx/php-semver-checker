@@ -77,7 +77,7 @@ class ConstantAnalyzer
 		}
 
 		foreach ($constantsToVerify as $name) {
-			if ($this->context !== 'class') {
+			if ( ! in_array($this->context, ['class', 'enum', 'trait'], true)) {
 				continue;
 			}
 			$constBefore = $constantsBefore[$name];

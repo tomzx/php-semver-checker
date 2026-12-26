@@ -265,6 +265,15 @@ V224 | MAJOR | Trait method parameter by-ref added
 V225 | MAJOR | Trait method parameter by-ref removed
 V232 | MAJOR | Trait method parameter variadic added
 V233 | MAJOR | Trait method parameter variadic removed
+V244 | MAJOR | Trait public constant added
+V245 | MAJOR | Trait protected constant added
+V246 | MAJOR | Trait private constant added
+V247 | MAJOR | Trait public constant removed
+V248 | MAJOR | Trait protected constant removed
+V249 | MAJOR | Trait private constant removed
+V250 | MAJOR | Trait constant value changed
+V251 | MAJOR | Trait constant visibility narrowed
+V252 | MINOR | Trait constant visibility widened
 
 
 # Enum
@@ -280,4 +289,4 @@ V239 | MAJOR | Enum backing type changed
 V240 | MINOR | Enum interface added
 V241 | MAJOR | Enum interface removed
 
-Enum methods and constants are not analyzed yet.
+Enum methods use the final class method rules, and enum constants use the class constant rules.

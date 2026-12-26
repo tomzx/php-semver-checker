@@ -10,6 +10,7 @@ class ClassMethodParameterDefaultValueChanged extends ClassMethodOperationDelta
 	 */
 	protected $code = [
 		'class'     => ['V097', 'V098', 'V099'],
+		'enum'      => ['V097', 'V098', 'V099'],
 		'interface' => ['V079'],
 		'trait'     => ['V115', 'V116', 'V117'],
 	];
@@ -23,6 +24,7 @@ class ClassMethodParameterDefaultValueChanged extends ClassMethodOperationDelta
 	 */
 	protected $finalCode = [
 		'class' => ['V133', 'V134', 'V135'],
+		'enum' => ['V133', 'V134', 'V135'],
 	];
 	/**
 	 * @var string

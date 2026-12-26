@@ -15,6 +15,8 @@ This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 * Inheritance rules: class parent changed (V213), class interface removed/added (V214, V215), interface parent added/removed (V216, V217)
 * Parameter by-ref added/removed rules (V218-V225) and variadic added/removed rules (V226-V233)
 * Enum support: enums are now scanned and enum rules implemented (V234-V241)
+* Trait constant rules: added/removed (V244-V249), value changed (V250), and visibility narrowed/widened (V251, V252)
+* Enum methods and constants are now analyzed
 
 ### Changed
 * V018 (final class protected method added) level changed from MINOR to PATCH as agreed in issue #49

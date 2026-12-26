@@ -10,6 +10,7 @@ class ClassMethodParameterNameChanged extends ClassMethodOperationDelta
 	 */
 	protected $code = [
 		'class'     => ['V060', 'V061', 'V062'],
+		'enum'      => ['V060', 'V061', 'V062'],
 		'interface' => ['V063'],
 		'trait'     => ['V064', 'V065', 'V066'],
 	];

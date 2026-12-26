@@ -81,6 +81,7 @@ class TraitAnalyzer
 				$analyzers = [
 					new ClassMethodAnalyzer('trait', $fileBefore, $fileAfter),
 					new PropertyAnalyzer('trait', $fileBefore, $fileAfter),
+					new ConstantAnalyzer('trait', $fileBefore, $fileAfter),
 				];
 
 				foreach ($analyzers as $analyzer) {

@@ -6,6 +6,7 @@ namespace PHPSemVerChecker\Operation;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Enum_;
 use PHPSemVerChecker\Node\Statement\ClassMethod as PClassMethod;
 
 abstract class ClassMethodOperationDelta extends Operation
@@ -115,6 +116,10 @@ abstract class ClassMethodOperationDelta extends Operation
 	 */
 	public function isInFinalContext(): bool
 	{
+		if ($this->contextAfter instanceof Enum_) {
+			return $this->classMethodAfter->name->toLowerString() !== '__construct';
+		}
+
 		return $this->contextAfter instanceof Class_
 			&& $this->contextAfter->isFinal()
 			&& $this->classMethodAfter->name->toLowerString() !== '__construct';

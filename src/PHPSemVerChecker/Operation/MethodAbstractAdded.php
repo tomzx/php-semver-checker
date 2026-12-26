@@ -10,6 +10,7 @@ class MethodAbstractAdded extends ClassMethodOperationUnary
 	 */
 	protected $code = [
 		'class'     => ['V177', 'V177', 'V177'],
+		'enum'      => ['V177', 'V177', 'V177'],
 		'trait'     => ['V179', 'V179', 'V179'],
 	];
 	/**

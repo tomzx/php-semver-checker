@@ -14,6 +14,7 @@ class ConstructorAdded extends ClassMethodOperationUnary
 	 */
 	protected $code = [
 		'class' => ['V012', 'V013', null],
+		'enum' => ['V012', 'V013', null],
 		'trait' => ['V044', 'V045', null],
 	];
 	/**

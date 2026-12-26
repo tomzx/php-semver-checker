@@ -10,6 +10,7 @@ class MethodParameterByRefRemoved extends ClassMethodOperationUnary
 	 */
 	protected $code = [
 		'class'     => ['V221', 'V221', 'V221'],
+		'enum'      => ['V221', 'V221', 'V221'],
 		'interface' => ['V223'],
 		'trait'     => ['V225', 'V225', 'V225'],
 	];

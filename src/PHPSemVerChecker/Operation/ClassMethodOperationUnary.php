@@ -6,6 +6,7 @@ namespace PHPSemVerChecker\Operation;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Enum_;
 use PHPSemVerChecker\Node\Statement\ClassMethod as PClassMethod;
 
 abstract class ClassMethodOperationUnary extends Operation
@@ -91,6 +92,10 @@ abstract class ClassMethodOperationUnary extends Operation
 	 */
 	public function isInFinalContext(): bool
 	{
+		if ($this->contextValue instanceof Enum_) {
+			return $this->classMethod->name->toLowerString() !== '__construct';
+		}
+
 		return $this->contextValue instanceof Class_
 			&& $this->contextValue->isFinal()
 			&& $this->classMethod->name->toLowerString() !== '__construct';

@@ -10,7 +10,9 @@ class ConstantValueChanged extends ConstantOperationUnary
 	 */
 	protected $code = [
 		'class'     => ['V207', 'V207', 'V207'],
+		'enum'      => ['V207', 'V207', 'V207'],
 		'interface' => ['V212'],
+		'trait'     => ['V250', 'V250', 'V250'],
 	];
 	/**
 	 * @var string

@@ -10,6 +10,8 @@ class ConstantVisibilityWidened extends ConstantOperationUnary
 	 */
 	protected $code = [
 		'class' => ['V209', 'V209', 'V209'],
+		'enum'  => ['V209', 'V209', 'V209'],
+		'trait' => ['V252', 'V252', 'V252'],
 	];
 	/**
 	 * @var string

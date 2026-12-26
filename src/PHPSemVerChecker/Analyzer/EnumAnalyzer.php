@@ -69,6 +69,12 @@ class EnumAnalyzer
 				$this->compareBackingType($report, $fileBefore, $enumBefore, $fileAfter, $enumAfter);
 				$this->compareInterfaces($report, $fileBefore, $enumBefore, $fileAfter, $enumAfter);
 				$this->compareCases($report, $fileBefore, $enumBefore, $fileAfter, $enumAfter);
+
+				$methodAnalyzer = new ClassMethodAnalyzer('enum', $fileBefore, $fileAfter);
+				$report->merge($methodAnalyzer->analyze($enumBefore, $enumAfter));
+
+				$constantAnalyzer = new ConstantAnalyzer('enum', $fileBefore, $fileAfter);
+				$report->merge($constantAnalyzer->analyze($enumBefore, $enumAfter));
 			}
 		}
 
