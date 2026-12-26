@@ -22,6 +22,7 @@ class Analyzer
 		$analyzers = [
 			new FunctionAnalyzer(),
 			new ClassAnalyzer(),
+			new EnumAnalyzer(),
 			new InterfaceAnalyzer(),
 			new TraitAnalyzer(),
 		];

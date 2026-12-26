@@ -5,8 +5,17 @@ namespace PHPSemVerChecker\Analyzer;
 
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PHPSemVerChecker\Operation\ClassAbstractAdded;
+use PHPSemVerChecker\Operation\ClassAbstractRemoved;
 use PHPSemVerChecker\Operation\ClassAdded;
 use PHPSemVerChecker\Operation\ClassCaseChanged;
+use PHPSemVerChecker\Operation\ClassFinalAdded;
+use PHPSemVerChecker\Operation\ClassFinalRemoved;
+use PHPSemVerChecker\Operation\ClassInterfaceAdded;
+use PHPSemVerChecker\Operation\ClassInterfaceRemoved;
+use PHPSemVerChecker\Operation\ClassParentChanged;
+use PHPSemVerChecker\Operation\ClassReadonlyAdded;
+use PHPSemVerChecker\Operation\ClassReadonlyRemoved;
 use PHPSemVerChecker\Operation\ClassRemoved;
 use PHPSemVerChecker\Registry\Registry;
 use PHPSemVerChecker\Report\Report;
@@ -82,9 +91,13 @@ class ClassAnalyzer
 					);
 				}
 
+				$this->compareClassModifiers($report, $fileBefore, $classBefore, $fileAfter, $classAfter);
+				$this->compareInheritance($report, $fileBefore, $classBefore, $fileAfter, $classAfter);
+
 				$analyzers = [
 					new ClassMethodAnalyzer('class', $fileBefore, $fileAfter, $this->getSupertypeConstructor($registryBefore, $registryAfter, $classAfter)),
 					new PropertyAnalyzer('class', $fileBefore, $fileAfter),
+					new ConstantAnalyzer('class', $fileBefore, $fileAfter),
 				];
 
 				foreach ($analyzers as $analyzer) {
@@ -103,6 +116,66 @@ class ClassAnalyzer
 		}
 
 		return $report;
+	}
+
+	/**
+	 * Compare the modifiers (final, abstract, readonly) of two versions
+	 * of the same class and report every difference.
+	 *
+	 * @param \PHPSemVerChecker\Report\Report $report
+	 * @param string|null                     $fileBefore
+	 * @param \PhpParser\Node\Stmt\Class_     $classBefore
+	 * @param string|null                     $fileAfter
+	 * @param \PhpParser\Node\Stmt\Class_     $classAfter
+	 * @return void
+	 */
+	protected function compareClassModifiers(Report $report, ?string $fileBefore, Class_ $classBefore, ?string $fileAfter, Class_ $classAfter): void
+	{
+		if ($classBefore->isFinal() !== $classAfter->isFinal()) {
+			$operation = $classAfter->isFinal() ? ClassFinalAdded::class : ClassFinalRemoved::class;
+			$report->addClass(new $operation($fileBefore, $classBefore, $fileAfter, $classAfter));
+		}
+
+		if ($classBefore->isAbstract() !== $classAfter->isAbstract()) {
+			$operation = $classAfter->isAbstract() ? ClassAbstractAdded::class : ClassAbstractRemoved::class;
+			$report->addClass(new $operation($fileBefore, $classBefore, $fileAfter, $classAfter));
+		}
+
+		if ($classBefore->isReadonly() !== $classAfter->isReadonly()) {
+			$operation = $classAfter->isReadonly() ? ClassReadonlyAdded::class : ClassReadonlyRemoved::class;
+			$report->addClass(new $operation($fileBefore, $classBefore, $fileAfter, $classAfter));
+		}
+	}
+
+	/**
+	 * Compare the inheritance of two versions of the same class and
+	 * report changes to the parent class and the implemented
+	 * interfaces.
+	 *
+	 * @param \PHPSemVerChecker\Report\Report $report
+	 * @param string|null                     $fileBefore
+	 * @param \PhpParser\Node\Stmt\Class_     $classBefore
+	 * @param string|null                     $fileAfter
+	 * @param \PhpParser\Node\Stmt\Class_     $classAfter
+	 * @return void
+	 */
+	protected function compareInheritance(Report $report, ?string $fileBefore, Class_ $classBefore, ?string $fileAfter, Class_ $classAfter): void
+	{
+		$parentBefore = $classBefore->extends !== null ? $classBefore->extends->toString() : null;
+		$parentAfter = $classAfter->extends !== null ? $classAfter->extends->toString() : null;
+		if ($parentBefore !== $parentAfter) {
+			$report->addClass(new ClassParentChanged($fileBefore, $classBefore, $fileAfter, $classAfter));
+		}
+
+		$interfacesBefore = array_map(static fn ($interface) => $interface->toString(), $classBefore->implements);
+		$interfacesAfter = array_map(static fn ($interface) => $interface->toString(), $classAfter->implements);
+
+		if (array_diff($interfacesBefore, $interfacesAfter)) {
+			$report->addClass(new ClassInterfaceRemoved($fileBefore, $classBefore, $fileAfter, $classAfter));
+		}
+		if (array_diff($interfacesAfter, $interfacesBefore)) {
+			$report->addClass(new ClassInterfaceAdded($fileBefore, $classBefore, $fileAfter, $classAfter));
+		}
 	}
 
 	/**

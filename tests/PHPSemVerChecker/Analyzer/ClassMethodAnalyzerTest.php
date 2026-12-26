@@ -1179,6 +1179,238 @@ class ClassMethodAnalyzerTest extends TestCase
 	}
 
 	/**
+	 * @dataProvider providerMethodReturnType
+	 */
+	public function testMethodReturnType($context, $operation, $code)
+	{
+		$constructor = $this->getConstructorForContext($context);
+		$visibility = 'public';
+
+		$contextNone = new $constructor('tmp', [
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type' => Visibility::getModifier($visibility),
+				]),
+			],
+		]);
+
+		$contextString = new $constructor('tmp', [
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'       => Visibility::getModifier($visibility),
+					'returnType' => new Name('string'),
+				]),
+			],
+		]);
+
+		$contextInt = new $constructor('tmp', [
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'       => Visibility::getModifier($visibility),
+					'returnType' => new Name('int'),
+				]),
+			],
+		]);
+
+		[$before, $after] = [
+			'added'   => [$contextNone, $contextString],
+			'removed' => [$contextString, $contextNone],
+			'changed' => [$contextString, $contextInt],
+		][$operation];
+
+		$analyzer = new ClassMethodAnalyzer($context);
+		$report = $analyzer->analyze($before, $after);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, $context, $expectedLevel);
+		$this->assertSame($code, $report[$context][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method return type %s.', $visibility, $operation), $report[$context][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report[$context][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerMethodReturnType()
+	{
+		return [
+			['class', 'added', 'V139'],
+			['class', 'removed', 'V140'],
+			['class', 'changed', 'V141'],
+			['interface', 'added', 'V142'],
+			['interface', 'removed', 'V143'],
+			['interface', 'changed', 'V144'],
+			['trait', 'added', 'V145'],
+			['trait', 'removed', 'V146'],
+			['trait', 'changed', 'V147'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerMethodVisibility
+	 */
+	public function testMethodVisibility($context, $operation, $code, $visibilityBefore, $visibilityAfter)
+	{
+		$constructor = $this->getConstructorForContext($context);
+		$contextBefore = new $constructor('tmp', [
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type' => Visibility::getModifier($visibilityBefore),
+				]),
+			],
+		]);
+
+		$contextAfter = new $constructor('tmp', [
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type' => Visibility::getModifier($visibilityAfter),
+				]),
+			],
+		]);
+
+		$analyzer = new ClassMethodAnalyzer($context);
+		$report = $analyzer->analyze($contextBefore, $contextAfter);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, $context, $expectedLevel);
+		$this->assertSame($code, $report[$context][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method visibility %s.', $visibilityAfter, $operation), $report[$context][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report[$context][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerMethodVisibility()
+	{
+		return [
+			['class', 'narrowed', 'V148', 'public', 'protected'],
+			['class', 'narrowed', 'V148', 'protected', 'private'],
+			['class', 'widened', 'V149', 'private', 'public'],
+			['trait', 'narrowed', 'V161', 'public', 'protected'],
+			['trait', 'widened', 'V162', 'private', 'protected'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerMethodModifier
+	 */
+	public function testMethodModifier($context, $attribute, $operation, $code)
+	{
+		$constructor = $this->getConstructorForContext($context);
+		$visibility = 'public';
+		$flag = [
+			'static'   => Class_::MODIFIER_STATIC,
+			'final'    => Class_::MODIFIER_FINAL,
+			'abstract' => Class_::MODIFIER_ABSTRACT,
+		][$attribute];
+
+		$contextBefore = new $constructor('tmp', [
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type' => Visibility::getModifier($visibility),
+				]),
+			],
+		]);
+
+		$contextAfter = new $constructor('tmp', [
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'  => Visibility::getModifier($visibility) | $flag,
+				]),
+			],
+		]);
+
+		[$before, $after] = $operation === 'added' ? [$contextBefore, $contextAfter] : [$contextAfter, $contextBefore];
+
+		$analyzer = new ClassMethodAnalyzer($context);
+		$report = $analyzer->analyze($before, $after);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, $context, $expectedLevel);
+		$this->assertSame($code, $report[$context][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method %s modifier %s.', $visibility, $attribute, $operation), $report[$context][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report[$context][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerMethodModifier()
+	{
+		return [
+			['class', 'static', 'added', 'V167'],
+			['class', 'static', 'removed', 'V168'],
+			['class', 'final', 'added', 'V173'],
+			['class', 'final', 'removed', 'V174'],
+			['class', 'abstract', 'added', 'V177'],
+			['class', 'abstract', 'removed', 'V178'],
+			['interface', 'static', 'added', 'V171'],
+			['interface', 'static', 'removed', 'V172'],
+			['trait', 'static', 'added', 'V169'],
+			['trait', 'final', 'added', 'V175'],
+			['trait', 'final', 'removed', 'V176'],
+			['trait', 'abstract', 'added', 'V179'],
+			['trait', 'abstract', 'removed', 'V180'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerMethodParameterFlag
+	 */
+	public function testMethodParameterFlag($context, $attribute, $operation, $code)
+	{
+		$constructor = $this->getConstructorForContext($context);
+		$visibility = 'public';
+		$position = [
+			'by-ref'   => 3,
+			'variadic' => 4,
+		][$attribute];
+
+		$buildParams = function (bool $flag) use ($position) {
+			$args = [new Variable('a'), null, null, false, false];
+			$args[$position] = $flag;
+			return [new Param(...$args)];
+		};
+
+		$contextBefore = new $constructor('tmp', [
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => $buildParams(false),
+				]),
+			],
+		]);
+
+		$contextAfter = new $constructor('tmp', [
+			'stmts' => [
+				new ClassMethod('tmpMethod', [
+					'type'   => Visibility::getModifier($visibility),
+					'params' => $buildParams(true),
+				]),
+			],
+		]);
+
+		[$before, $after] = $operation === 'added' ? [$contextBefore, $contextAfter] : [$contextAfter, $contextBefore];
+
+		$analyzer = new ClassMethodAnalyzer($context);
+		$report = $analyzer->analyze($before, $after);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, $context, $expectedLevel);
+		$this->assertSame($code, $report[$context][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('[%s] Method parameter %s %s.', $visibility, $attribute, $operation), $report[$context][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp::tmpMethod', $report[$context][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerMethodParameterFlag()
+	{
+		return [
+			['class', 'by-ref', 'added', 'V220'],
+			['class', 'by-ref', 'removed', 'V221'],
+			['interface', 'by-ref', 'added', 'V222'],
+			['trait', 'by-ref', 'added', 'V224'],
+			['trait', 'by-ref', 'removed', 'V225'],
+			['class', 'variadic', 'added', 'V228'],
+			['class', 'variadic', 'removed', 'V229'],
+			['interface', 'variadic', 'added', 'V230'],
+			['trait', 'variadic', 'added', 'V232'],
+			['trait', 'variadic', 'removed', 'V233'],
+		];
+	}
+
+	/**
 	 * @dataProvider providerNewConstructorAdded
 	 */
 	public function testNewConstructorAddedNotMatchingSupertype($context, $visibility, $code)

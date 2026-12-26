@@ -5,6 +5,7 @@ namespace PHPSemVerChecker\Registry;
 
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Function_;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Trait_;
@@ -34,6 +35,7 @@ class Registry
 	{
 		$contexts = [
 			'class'     => [],
+			'enum'      => [],
 			'function'  => [],
 			'interface' => [],
 			'trait'     => [],
@@ -49,6 +51,14 @@ class Registry
 	public function addClass(Class_ $class)
 	{
 		$this->addNode('class', $class);
+	}
+
+	/**
+	 * @param \PhpParser\Node\Stmt\Enum_ $enum
+	 */
+	public function addEnum(Enum_ $enum)
+	{
+		$this->addNode('enum', $enum);
 	}
 
 	/**

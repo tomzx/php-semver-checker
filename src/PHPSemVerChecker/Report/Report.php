@@ -22,6 +22,7 @@ class Report implements ArrayAccess, IteratorAggregate
 
 		$this->differences = [
 			'class'     => $levels,
+			'enum'      => $levels,
 			'function'  => $levels,
 			'interface' => $levels,
 			'trait'     => $levels,
@@ -35,6 +36,15 @@ class Report implements ArrayAccess, IteratorAggregate
 	public function addClass(Operation $classOperation): Report
 	{
 		return $this->add('class', $classOperation);
+	}
+
+	/**
+	 * @param \PHPSemVerChecker\Operation\Operation $enumOperation
+	 * @return \PHPSemVerChecker\Report\Report
+	 */
+	public function addEnum(Operation $enumOperation): Report
+	{
+		return $this->add('enum', $enumOperation);
 	}
 
 	/**

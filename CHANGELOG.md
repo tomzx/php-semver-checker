@@ -6,6 +6,15 @@ This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 ### Added
 * Final class rules: method added (V017, V018, V030), method removed (V022), method parameter added (V021), method parameter removed (V118, V119, V120), method parameter typing added (V121, V122, V123), method parameter typing removed (V124, V125, V126), method parameter default added (V127, V128, V129), method parameter default removed (V130, V131, V132), method parameter default value changed (V133, V134, V135)
 * New constructor rules: V012 and V013 for classes, V044 and V045 for traits
+* Return type rules for functions, class/interface/trait methods (V136-V147)
+* Visibility change rules for methods, properties and constants, narrowed (V148, V161, V163, V165, V208) and widened (V149, V162, V164, V166, V209)
+* Method modifier rules: static added/removed (V167-V172), final added/removed (V173-V176), abstract added/removed (V177-V180)
+* Property rules: type added/removed/changed (V181-V186), default value changed (V187, V188), static added/removed (V189-V192), readonly added/removed (V193, V194, V242, V243)
+* Class modifier rules: final added/removed (V195, V196), abstract added/removed (V197, V198), readonly added/removed (V199, V200)
+* Constant rules for classes and interfaces: added/removed (V201-V206, V210, V211), value changed (V207, V212)
+* Inheritance rules: class parent changed (V213), class interface removed/added (V214, V215), interface parent added/removed (V216, V217)
+* Parameter by-ref added/removed rules (V218-V225) and variadic added/removed rules (V226-V233)
+* Enum support: enums are now scanned and enum rules implemented (V234-V241)
 
 ### Changed
 * V018 (final class protected method added) level changed from MINOR to PATCH as agreed in issue #49

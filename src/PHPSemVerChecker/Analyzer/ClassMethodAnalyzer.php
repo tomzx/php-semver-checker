@@ -7,6 +7,7 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassMethod;
 use PHPSemVerChecker\Comparator\Implementation;
 use PHPSemVerChecker\Comparator\Signature;
+use PHPSemVerChecker\Comparator\Type;
 use PHPSemVerChecker\Operation\ClassMethodAdded;
 use PHPSemVerChecker\Operation\ClassMethodCaseChanged;
 use PHPSemVerChecker\Operation\ClassMethodImplementationChanged;
@@ -21,6 +22,22 @@ use PHPSemVerChecker\Operation\ClassMethodParameterTypingAdded;
 use PHPSemVerChecker\Operation\ClassMethodParameterTypingRemoved;
 use PHPSemVerChecker\Operation\ClassMethodRemoved;
 use PHPSemVerChecker\Operation\ConstructorAdded;
+use PHPSemVerChecker\Operation\MethodAbstractAdded;
+use PHPSemVerChecker\Operation\MethodAbstractRemoved;
+use PHPSemVerChecker\Operation\MethodFinalAdded;
+use PHPSemVerChecker\Operation\MethodFinalRemoved;
+use PHPSemVerChecker\Operation\MethodParameterByRefAdded;
+use PHPSemVerChecker\Operation\MethodParameterByRefRemoved;
+use PHPSemVerChecker\Operation\MethodParameterVariadicAdded;
+use PHPSemVerChecker\Operation\MethodParameterVariadicRemoved;
+use PHPSemVerChecker\Operation\MethodReturnTypeAdded;
+use PHPSemVerChecker\Operation\MethodReturnTypeChanged;
+use PHPSemVerChecker\Operation\MethodReturnTypeRemoved;
+use PHPSemVerChecker\Operation\MethodStaticAdded;
+use PHPSemVerChecker\Operation\MethodStaticRemoved;
+use PHPSemVerChecker\Operation\MethodVisibilityNarrowed;
+use PHPSemVerChecker\Operation\MethodVisibilityWidened;
+use PHPSemVerChecker\Operation\Visibility;
 use PHPSemVerChecker\Report\Report;
 
 class ClassMethodAnalyzer
@@ -121,6 +138,9 @@ class ClassMethodAnalyzer
 					);
 				}
 
+				$this->compareMethodModifiers($report, $contextAfter, $methodBefore, $methodAfter);
+				$this->compareMethodReturnType($report, $contextBefore, $methodBefore, $contextAfter, $methodAfter);
+
 				$signatureResult = Signature::analyze($methodBefore->getParams(), $methodAfter->getParams());
 
 				$changes = [
@@ -132,6 +152,10 @@ class ClassMethodAnalyzer
 					'parameter_default_added'         => ClassMethodParameterDefaultAdded::class,
 					'parameter_default_removed'       => ClassMethodParameterDefaultRemoved::class,
 					'parameter_default_value_changed' => ClassMethodParameterDefaultValueChanged::class,
+					'parameter_byref_added'           => MethodParameterByRefAdded::class,
+					'parameter_byref_removed'         => MethodParameterByRefRemoved::class,
+					'parameter_variadic_added'        => MethodParameterVariadicAdded::class,
+					'parameter_variadic_removed'      => MethodParameterVariadicRemoved::class,
 				];
 
 				foreach ($changes as $changeType => $class) {
@@ -183,6 +207,70 @@ class ClassMethodAnalyzer
 		}
 
 		return $report;
+	}
+
+	/**
+	 * Compare the modifiers (visibility, static, final, abstract) of two
+	 * versions of the same method and report every difference.
+	 *
+	 * @param \PHPSemVerChecker\Report\Report  $report
+	 * @param \PhpParser\Node\Stmt             $contextAfter
+	 * @param \PhpParser\Node\Stmt\ClassMethod $methodBefore
+	 * @param \PhpParser\Node\Stmt\ClassMethod $methodAfter
+	 * @return void
+	 */
+	protected function compareMethodModifiers(Report $report, Stmt $contextAfter, ClassMethod $methodBefore, ClassMethod $methodAfter): void
+	{
+		$visibilityBefore = Visibility::getForContext($methodBefore);
+		$visibilityAfter = Visibility::getForContext($methodAfter);
+		if ($visibilityBefore !== $visibilityAfter) {
+			// Lower rank means more visible (public=0, protected=1, private=2).
+			$operation = $visibilityAfter > $visibilityBefore ? MethodVisibilityNarrowed::class : MethodVisibilityWidened::class;
+			$report->add($this->context, new $operation($this->context, $this->fileAfter, $contextAfter, $methodAfter));
+		}
+
+		if ($methodBefore->isStatic() !== $methodAfter->isStatic()) {
+			$operation = $methodAfter->isStatic() ? MethodStaticAdded::class : MethodStaticRemoved::class;
+			$report->add($this->context, new $operation($this->context, $this->fileAfter, $contextAfter, $methodAfter));
+		}
+
+		if ($methodBefore->isFinal() !== $methodAfter->isFinal()) {
+			$operation = $methodAfter->isFinal() ? MethodFinalAdded::class : MethodFinalRemoved::class;
+			$report->add($this->context, new $operation($this->context, $this->fileAfter, $contextAfter, $methodAfter));
+		}
+
+		if ($methodBefore->isAbstract() !== $methodAfter->isAbstract()) {
+			$operation = $methodAfter->isAbstract() ? MethodAbstractAdded::class : MethodAbstractRemoved::class;
+			$report->add($this->context, new $operation($this->context, $this->fileAfter, $contextAfter, $methodAfter));
+		}
+	}
+
+	/**
+	 * Compare the return type of two versions of the same method and
+	 * report if it was added, removed or changed.
+	 *
+	 * @param \PHPSemVerChecker\Report\Report  $report
+	 * @param \PhpParser\Node\Stmt             $contextBefore
+	 * @param \PhpParser\Node\Stmt\ClassMethod $methodBefore
+	 * @param \PhpParser\Node\Stmt             $contextAfter
+	 * @param \PhpParser\Node\Stmt\ClassMethod $methodAfter
+	 * @return void
+	 */
+	protected function compareMethodReturnType(Report $report, Stmt $contextBefore, ClassMethod $methodBefore, Stmt $contextAfter, ClassMethod $methodAfter): void
+	{
+		$returnTypeBefore = Type::get($methodBefore->returnType);
+		$returnTypeAfter = Type::get($methodAfter->returnType);
+		if ($returnTypeBefore === $returnTypeAfter) {
+			return;
+		}
+		if ($returnTypeBefore === null) {
+			$operation = new MethodReturnTypeAdded($this->context, $this->fileBefore, $contextBefore, $methodBefore, $this->fileAfter, $contextAfter, $methodAfter);
+		} elseif ($returnTypeAfter === null) {
+			$operation = new MethodReturnTypeRemoved($this->context, $this->fileBefore, $contextBefore, $methodBefore, $this->fileAfter, $contextAfter, $methodAfter);
+		} else {
+			$operation = new MethodReturnTypeChanged($this->context, $this->fileBefore, $contextBefore, $methodBefore, $this->fileAfter, $contextAfter, $methodAfter);
+		}
+		$report->add($this->context, $operation);
 	}
 
 	/**

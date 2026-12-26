@@ -9,6 +9,7 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Function_;
 use PHPSemVerChecker\Analyzer\FunctionAnalyzer;
+use PHPSemVerChecker\Configuration\LevelMapping;
 use PHPSemVerChecker\Registry\Registry;
 use PHPSemVerChecker\SemanticVersioning\Level;
 use PHPSemVerChecker\Test\Assertion\Assert;
@@ -436,5 +437,95 @@ class FunctionAnalyzerTest extends TestCase {
 		$context = 'function';
 		$expectedLevel = Level::MAJOR;
 		$this->assertCount(2, $report[$context][$expectedLevel], 'Interfaces with similar names but different namespace are possibly considered the same in the analyzer logic');
+	}
+
+	/**
+	 * @dataProvider providerFunctionReturnType
+	 */
+	public function testFunctionReturnType($operation, $code)
+	{
+		$functionNone = new Function_('tmp');
+		$functionString = new Function_('tmp', [
+			'returnType' => new Name('string'),
+		]);
+		$functionInt = new Function_('tmp', [
+			'returnType' => new Name('int'),
+		]);
+
+		[$before, $after] = [
+			'added'   => [$functionNone, $functionString],
+			'removed' => [$functionString, $functionNone],
+			'changed' => [$functionString, $functionInt],
+		][$operation];
+
+		$registryBefore = new Registry();
+		$registryAfter = new Registry();
+		$registryBefore->addFunction($before);
+		$registryAfter->addFunction($after);
+
+		$analyzer = new FunctionAnalyzer();
+		$report = $analyzer->analyze($registryBefore, $registryAfter);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, 'function', $expectedLevel);
+		$this->assertSame($code, $report['function'][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('Function return type %s.', $operation), $report['function'][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp', $report['function'][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerFunctionReturnType()
+	{
+		return [
+			['added', 'V136'],
+			['removed', 'V137'],
+			['changed', 'V138'],
+		];
+	}
+
+	/**
+	 * @dataProvider providerFunctionParameterFlag
+	 */
+	public function testFunctionParameterFlag($attribute, $operation, $code)
+	{
+		$position = [
+			'by-ref'   => 3,
+			'variadic' => 4,
+		][$attribute];
+
+		$buildParams = function (bool $flag) use ($position) {
+			$args = [new Variable('a'), null, null, false, false];
+			$args[$position] = $flag;
+			return [new Param(...$args)];
+		};
+
+		$registryBefore = new Registry();
+		$registryAfter = new Registry();
+		$registryBefore->addFunction(new Function_('tmp', [
+			'params' => $buildParams(false),
+		]));
+		$registryAfter->addFunction(new Function_('tmp', [
+			'params' => $buildParams(true),
+		]));
+
+		$operationPair = $operation === 'added' ? [$registryBefore, $registryAfter] : [$registryAfter, $registryBefore];
+
+		$analyzer = new FunctionAnalyzer();
+		$report = $analyzer->analyze($operationPair[0], $operationPair[1]);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, 'function', $expectedLevel);
+		$this->assertSame($code, $report['function'][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('Function parameter %s %s.', $attribute, $operation), $report['function'][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp', $report['function'][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerFunctionParameterFlag()
+	{
+		return [
+			['by-ref', 'added', 'V218'],
+			['by-ref', 'removed', 'V219'],
+			['variadic', 'added', 'V226'],
+			['variadic', 'removed', 'V227'],
+		];
 	}
 }

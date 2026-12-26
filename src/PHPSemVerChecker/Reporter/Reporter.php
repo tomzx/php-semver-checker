@@ -56,6 +56,7 @@ class Reporter
 
 		$contexts = [
 			'class',
+			'enum',
 			'function',
 			'interface',
 			'trait',

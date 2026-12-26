@@ -23,6 +23,10 @@ class SignatureTest extends TestCase
 			'parameter_default_added' => false,
 			'parameter_default_removed' => false,
 			'parameter_default_value_changed' => false,
+			'parameter_byref_added' => false,
+			'parameter_byref_removed' => false,
+			'parameter_variadic_added' => false,
+			'parameter_variadic_removed' => false,
 		];
 
 		$this->assertEquals($expectedResult, $result);
@@ -44,6 +48,10 @@ class SignatureTest extends TestCase
 			'parameter_default_added' => false,
 			'parameter_default_removed' => false,
 			'parameter_default_value_changed' => false,
+			'parameter_byref_added' => false,
+			'parameter_byref_removed' => false,
+			'parameter_variadic_added' => false,
+			'parameter_variadic_removed' => false,
 		];
 
 		$this->assertEquals($expectedResult, $result);
@@ -71,6 +79,10 @@ class SignatureTest extends TestCase
 			'parameter_default_added' => false,
 			'parameter_default_removed' => false,
 			'parameter_default_value_changed' => false,
+			'parameter_byref_added' => false,
+			'parameter_byref_removed' => false,
+			'parameter_variadic_added' => false,
+			'parameter_variadic_removed' => false,
 		];
 
 		$this->assertEquals($expectedResult, $result);

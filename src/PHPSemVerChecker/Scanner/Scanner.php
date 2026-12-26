@@ -9,6 +9,7 @@ use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 use PHPSemVerChecker\Registry\Registry;
 use PHPSemVerChecker\Visitor\ClassVisitor;
+use PHPSemVerChecker\Visitor\EnumVisitor;
 use PHPSemVerChecker\Visitor\FunctionVisitor;
 use PHPSemVerChecker\Visitor\InterfaceVisitor;
 use PHPSemVerChecker\Visitor\TraitVisitor;
@@ -38,6 +39,7 @@ class Scanner
 		$visitors = [
 			new NameResolver(),
 			new ClassVisitor($this->registry),
+			new EnumVisitor($this->registry),
 			new InterfaceVisitor($this->registry),
 			new FunctionVisitor($this->registry),
 			new TraitVisitor($this->registry),

@@ -15,7 +15,14 @@ V070 | MINOR | Function parameter typing removed
 V071 | MINOR | Function parameter default added
 V072 | MAJOR | Function parameter default removed
 V073 | MINOR | Function parameter default value changed
+V136 | MAJOR | Function return type added
+V137 | MINOR | Function return type removed
+V138 | MAJOR | Function return type changed
 V160 | PATCH | Function name case changed
+V218 | MAJOR | Function parameter by-ref added
+V219 | MAJOR | Function parameter by-ref removed
+V226 | MAJOR | Function parameter variadic added
+V227 | MAJOR | Function parameter variadic removed
 
 # Classes
 
@@ -71,10 +78,49 @@ V096 | PATCH | Class private method parameter default removed
 V097 | MAJOR | Class public method parameter default value changed
 V098 | MAJOR | Class protected method parameter default value changed
 V099 | PATCH | Class private method parameter default value changed
+V139 | MAJOR | Class method return type added
+V140 | MINOR | Class method return type removed
+V141 | MAJOR | Class method return type changed
+V148 | MAJOR | Class method visibility narrowed
+V149 | MINOR | Class method visibility widened
 V150 | PATCH | Class public method name case changed
 V156 | PATCH | Class protected method name case changed
 V157 | PATCH | Class private method name case changed
 V154 | PATCH | Class name case changed
+V163 | MAJOR | Class property visibility narrowed
+V164 | MINOR | Class property visibility widened
+V167 | MAJOR | Class method static modifier added
+V168 | MAJOR | Class method static modifier removed
+V173 | MAJOR | Class method final modifier added
+V174 | MINOR | Class method final modifier removed
+V177 | MAJOR | Class method abstract modifier added
+V178 | MINOR | Class method abstract modifier removed
+V181 | MAJOR | Class property type added
+V182 | MINOR | Class property type removed
+V183 | MAJOR | Class property type changed
+V187 | PATCH | Class property default value changed
+V189 | MAJOR | Class property static modifier added
+V190 | MAJOR | Class property static modifier removed
+V193 | MAJOR | Class property readonly modifier added
+V242 | MINOR | Class property readonly modifier removed
+V195 | MAJOR | Class final modifier added
+V196 | MINOR | Class final modifier removed
+V197 | MAJOR | Class abstract modifier added
+V198 | MINOR | Class abstract modifier removed
+V199 | MAJOR | Class readonly modifier added
+V200 | MINOR | Class readonly modifier removed
+V201 | MAJOR | Class public constant added
+V202 | MAJOR | Class protected constant added
+V203 | PATCH | Class private constant added
+V204 | MAJOR | Class public constant removed
+V205 | MAJOR | Class protected constant removed
+V206 | PATCH | Class private constant removed
+V207 | MAJOR | Class constant value changed
+V208 | MAJOR | Class constant visibility narrowed
+V209 | MINOR | Class constant visibility widened
+V213 | MAJOR | Class parent changed
+V214 | MAJOR | Class interface removed
+V215 | MINOR | Class interface added
 V118 | MAJOR | Final class public method parameter removed
 V119 | PATCH | Final class protected method parameter removed
 V120 | PATCH | Final class private method parameter removed
@@ -93,6 +139,10 @@ V132 | PATCH | Final class private method parameter default removed
 V133 | MINOR | Final class public method parameter default value changed
 V134 | PATCH | Final class protected method parameter default value changed
 V135 | PATCH | Final class private method parameter default value changed
+V220 | MAJOR | Class method parameter by-ref added
+V221 | MAJOR | Class method parameter by-ref removed
+V228 | MAJOR | Class method parameter variadic added
+V229 | MAJOR | Class method parameter variadic removed
 
 Final class rules follow two principles:
 
@@ -100,6 +150,8 @@ Final class rules follow two principles:
 * Protected and private methods cannot be accessed outside of a final class, so capability additions are MINOR (V021, V081, V128) while changes that can break internal callers are PATCH (V018, V022, V030, V119-V120, V122-V123, V125-V126, V129, V131-V132, V134-V135).
 
 Removing a public or private method of a final class is already covered by V006 (MAJOR) and V029 (PATCH).
+
+For rules where the level does not differ by visibility (for example V139, V167 or V148), a single code is used for the class/trait context instead of one code per visibility.
 
 
 # Interface
@@ -118,8 +170,23 @@ V076 | MAJOR | Interface method parameter typing removed
 V077 | MINOR | Interface method parameter default added
 V078 | MAJOR | Interface method parameter default removed
 V079 | MAJOR | Interface method parameter default value changed
+V142 | MAJOR | Interface method return type added
+V143 | MINOR | Interface method return type removed
+V144 | MAJOR | Interface method return type changed
 V151 | PATCH | Interface method name case changed
 V153 | PATCH | Interface name case changed
+V171 | MAJOR | Interface method static modifier added
+V172 | MAJOR | Interface method static modifier removed
+V210 | MINOR | Interface constant added
+V211 | MAJOR | Interface constant removed
+V212 | MAJOR | Interface constant value changed
+V216 | MAJOR | Interface parent added
+V217 | MINOR | Interface parent removed
+V222 | MAJOR | Interface method parameter by-ref added
+V223 | MAJOR | Interface method parameter by-ref removed
+V230 | MAJOR | Interface method parameter variadic added
+V231 | MAJOR | Interface method parameter variadic removed
+
 
 # Trait
 
@@ -169,11 +236,48 @@ V114 | MAJOR | Trait private method parameter default removed
 V115 | MAJOR | Trait public method parameter default value changed
 V116 | MAJOR | Trait protected method parameter default value changed
 V117 | MAJOR | Trait private method parameter default value changed
+V145 | MAJOR | Trait method return type added
+V146 | MINOR | Trait method return type removed
+V147 | MAJOR | Trait method return type changed
 V152 | PATCH | Trait public method name case changed
 V158 | PATCH | Trait protected method name case changed
 V159 | PATCH | Trait private method name case changed
 V155 | PATCH | Trait name case changed
+V161 | MAJOR | Trait method visibility narrowed
+V162 | MINOR | Trait method visibility widened
+V165 | MAJOR | Trait property visibility narrowed
+V166 | MINOR | Trait property visibility widened
+V169 | MAJOR | Trait method static modifier added
+V170 | MAJOR | Trait method static modifier removed
+V175 | MAJOR | Trait method final modifier added
+V176 | MINOR | Trait method final modifier removed
+V179 | MAJOR | Trait method abstract modifier added
+V180 | MINOR | Trait method abstract modifier removed
+V184 | MAJOR | Trait property type added
+V185 | MINOR | Trait property type removed
+V186 | MAJOR | Trait property type changed
+V188 | PATCH | Trait property default value changed
+V191 | MAJOR | Trait property static modifier added
+V192 | MAJOR | Trait property static modifier removed
+V194 | MAJOR | Trait property readonly modifier added
+V243 | MINOR | Trait property readonly modifier removed
+V224 | MAJOR | Trait method parameter by-ref added
+V225 | MAJOR | Trait method parameter by-ref removed
+V232 | MAJOR | Trait method parameter variadic added
+V233 | MAJOR | Trait method parameter variadic removed
 
-# To classify
 
-* Method visibility changed
+# Enum
+
+Code | Level | Rule
+-----|-------|-------
+V234 | MINOR | Enum added
+V235 | MAJOR | Enum removed
+V236 | MINOR | Enum case added
+V237 | MAJOR | Enum case removed
+V238 | MAJOR | Enum case value changed
+V239 | MAJOR | Enum backing type changed
+V240 | MINOR | Enum interface added
+V241 | MAJOR | Enum interface removed
+
+Enum methods and constants are not analyzed yet.

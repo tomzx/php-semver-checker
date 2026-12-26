@@ -3,13 +3,17 @@ declare(strict_types=1);
 
 namespace PHPSemVerChecker\Analyzer;
 
+use PhpParser\Node\Stmt\Function_;
 use PHPSemVerChecker\Comparator\Implementation;
 use PHPSemVerChecker\Comparator\Signature;
+use PHPSemVerChecker\Comparator\Type;
 use PHPSemVerChecker\Operation\FunctionAdded;
 use PHPSemVerChecker\Operation\FunctionCaseChanged;
 use PHPSemVerChecker\Operation\FunctionImplementationChanged;
 use PHPSemVerChecker\Operation\FunctionOperationUnary;
 use PHPSemVerChecker\Operation\FunctionParameterAdded;
+use PHPSemVerChecker\Operation\FunctionParameterByRefAdded;
+use PHPSemVerChecker\Operation\FunctionParameterByRefRemoved;
 use PHPSemVerChecker\Operation\FunctionParameterDefaultAdded;
 use PHPSemVerChecker\Operation\FunctionParameterDefaultRemoved;
 use PHPSemVerChecker\Operation\FunctionParameterDefaultValueChanged;
@@ -17,7 +21,12 @@ use PHPSemVerChecker\Operation\FunctionParameterNameChanged;
 use PHPSemVerChecker\Operation\FunctionParameterRemoved;
 use PHPSemVerChecker\Operation\FunctionParameterTypingAdded;
 use PHPSemVerChecker\Operation\FunctionParameterTypingRemoved;
+use PHPSemVerChecker\Operation\FunctionParameterVariadicAdded;
+use PHPSemVerChecker\Operation\FunctionParameterVariadicRemoved;
 use PHPSemVerChecker\Operation\FunctionRemoved;
+use PHPSemVerChecker\Operation\FunctionReturnTypeAdded;
+use PHPSemVerChecker\Operation\FunctionReturnTypeChanged;
+use PHPSemVerChecker\Operation\FunctionReturnTypeRemoved;
 use PHPSemVerChecker\Registry\Registry;
 use PHPSemVerChecker\Report\Report;
 
@@ -89,6 +98,8 @@ class FunctionAnalyzer
 					);
 				}
 
+				$this->compareFunctionReturnType($report, $fileBefore, $functionBefore, $fileAfter, $functionAfter);
+
 				$signatureResult = Signature::analyze($functionBefore->getParams(), $functionAfter->getParams());
 
 				$changes = [
@@ -100,6 +111,10 @@ class FunctionAnalyzer
 					'parameter_default_added'         => FunctionParameterDefaultAdded::class,
 					'parameter_default_removed'       => FunctionParameterDefaultRemoved::class,
 					'parameter_default_value_changed' => FunctionParameterDefaultValueChanged::class,
+					'parameter_byref_added'           => FunctionParameterByRefAdded::class,
+					'parameter_byref_removed'         => FunctionParameterByRefRemoved::class,
+					'parameter_variadic_added'        => FunctionParameterVariadicAdded::class,
+					'parameter_variadic_removed'      => FunctionParameterVariadicRemoved::class,
 				];
 
 				foreach ($changes as $changeType => $class) {
@@ -131,5 +146,33 @@ class FunctionAnalyzer
 		}
 
 		return $report;
+	}
+
+	/**
+	 * Compare the return type of two versions of the same function and
+	 * report if it was added, removed or changed.
+	 *
+	 * @param \PHPSemVerChecker\Report\Report $report
+	 * @param string|null                     $fileBefore
+	 * @param \PhpParser\Node\Stmt\Function_  $functionBefore
+	 * @param string|null                     $fileAfter
+	 * @param \PhpParser\Node\Stmt\Function_  $functionAfter
+	 * @return void
+	 */
+	protected function compareFunctionReturnType(Report $report, ?string $fileBefore, Function_ $functionBefore, ?string $fileAfter, Function_ $functionAfter): void
+	{
+		$returnTypeBefore = Type::get($functionBefore->returnType);
+		$returnTypeAfter = Type::get($functionAfter->returnType);
+		if ($returnTypeBefore === $returnTypeAfter) {
+			return;
+		}
+		if ($returnTypeBefore === null) {
+			$data = new FunctionReturnTypeAdded($fileBefore, $functionBefore, $fileAfter, $functionAfter);
+		} elseif ($returnTypeAfter === null) {
+			$data = new FunctionReturnTypeRemoved($fileBefore, $functionBefore, $fileAfter, $functionAfter);
+		} else {
+			$data = new FunctionReturnTypeChanged($fileBefore, $functionBefore, $fileAfter, $functionAfter);
+		}
+		$report->addFunction($data);
 	}
 }

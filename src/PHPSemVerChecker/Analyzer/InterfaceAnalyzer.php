@@ -3,8 +3,11 @@ declare(strict_types=1);
 
 namespace PHPSemVerChecker\Analyzer;
 
+use PhpParser\Node\Stmt\Interface_;
 use PHPSemVerChecker\Operation\InterfaceAdded;
 use PHPSemVerChecker\Operation\InterfaceCaseChanged;
+use PHPSemVerChecker\Operation\InterfaceParentAdded;
+use PHPSemVerChecker\Operation\InterfaceParentRemoved;
 use PHPSemVerChecker\Operation\InterfaceRemoved;
 use PHPSemVerChecker\Registry\Registry;
 use PHPSemVerChecker\Report\Report;
@@ -80,9 +83,16 @@ class InterfaceAnalyzer
 					);
 				}
 
-				$analyzer = new ClassMethodAnalyzer('interface', $fileBefore, $fileAfter);
-				$interfaceMethodReport = $analyzer->analyze($interfaceBefore, $interfaceAfter);
-				$report->merge($interfaceMethodReport);
+				$this->compareParents($report, $fileBefore, $interfaceBefore, $fileAfter, $interfaceAfter);
+
+				$analyzers = [
+					new ClassMethodAnalyzer('interface', $fileBefore, $fileAfter),
+					new ConstantAnalyzer('interface', $fileBefore, $fileAfter),
+				];
+				foreach ($analyzers as $analyzer) {
+					$internalReport = $analyzer->analyze($interfaceBefore, $interfaceAfter);
+					$report->merge($internalReport);
+				}
 			}
 		}
 
@@ -95,5 +105,29 @@ class InterfaceAnalyzer
 		}
 
 		return $report;
+	}
+
+	/**
+	 * Compare the parent interfaces of two versions of the same
+	 * interface and report every difference.
+	 *
+	 * @param \PHPSemVerChecker\Report\Report    $report
+	 * @param string|null                        $fileBefore
+	 * @param \PhpParser\Node\Stmt\Interface_    $interfaceBefore
+	 * @param string|null                        $fileAfter
+	 * @param \PhpParser\Node\Stmt\Interface_    $interfaceAfter
+	 * @return void
+	 */
+	protected function compareParents(Report $report, ?string $fileBefore, Interface_ $interfaceBefore, ?string $fileAfter, Interface_ $interfaceAfter): void
+	{
+		$parentsBefore = array_map(static fn ($parent) => $parent->toString(), $interfaceBefore->extends);
+		$parentsAfter = array_map(static fn ($parent) => $parent->toString(), $interfaceAfter->extends);
+
+		if (array_diff($parentsAfter, $parentsBefore)) {
+			$report->addInterface(new InterfaceParentAdded($fileBefore, $interfaceBefore, $fileAfter, $interfaceAfter));
+		}
+		if (array_diff($parentsBefore, $parentsAfter)) {
+			$report->addInterface(new InterfaceParentRemoved($fileBefore, $interfaceBefore, $fileAfter, $interfaceAfter));
+		}
 	}
 }

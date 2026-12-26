@@ -2,9 +2,14 @@
 
 namespace PHPSemVerChecker\Test\Analyzer;
 
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Scalar\Int_;
+use PhpParser\Node\Stmt\ClassConst;
+use PhpParser\Node\Const_;
 use PhpParser\Node\Stmt\Interface_;
 use PHPSemVerChecker\Analyzer\InterfaceAnalyzer;
+use PHPSemVerChecker\Configuration\LevelMapping;
 use PHPSemVerChecker\Registry\Registry;
 use PHPSemVerChecker\SemanticVersioning\Level;
 use PHPSemVerChecker\Test\Assertion\Assert;
@@ -101,5 +106,66 @@ class InterfaceAnalyzerTest extends TestCase {
 		$context = 'interface';
 		$expectedLevel = Level::MAJOR;
 		$this->assertCount(2, $report[$context][$expectedLevel], 'Interfaces with similar names but different namespace are possibly considered the same in the analyzer logic');
+	}
+
+	/**
+	 * @dataProvider providerInterfaceParents
+	 */
+	public function testInterfaceParents($operation, $code)
+	{
+		$before = new Registry();
+		$after = new Registry();
+
+		$before->addInterface(new Interface_('tmp', [
+			'extends' => [new Name('parentA')],
+		]));
+
+		$after->addInterface(new Interface_('tmp', [
+			'extends' => $operation === 'added'
+				? [new Name('parentA'), new Name('parentB')]
+				: [],
+		]));
+
+		$analyzer = new InterfaceAnalyzer();
+		$report = $analyzer->analyze($before, $after);
+
+		$expectedLevel = LevelMapping::getLevelForCode($code);
+		Assert::assertDifference($report, 'interface', $expectedLevel);
+		$this->assertSame($code, $report['interface'][$expectedLevel][0]->getCode());
+		$this->assertSame(sprintf('Interface parent %s.', $operation), $report['interface'][$expectedLevel][0]->getReason());
+		$this->assertSame('tmp', $report['interface'][$expectedLevel][0]->getTarget());
+	}
+
+	public function providerInterfaceParents()
+	{
+		return [
+			['added', 'V216'],
+			['removed', 'V217'],
+		];
+	}
+
+	public function testInterfaceConstantRules()
+	{
+		$before = new Registry();
+		$after = new Registry();
+
+		$before->addInterface(new Interface_('tmp'));
+
+		$after->addInterface(new Interface_('tmp', [
+			'stmts' => [
+				new ClassConst([
+					new Const_(new Identifier('VERSION'), new Int_(1)),
+				]),
+			],
+		]));
+
+		$analyzer = new InterfaceAnalyzer();
+		$report = $analyzer->analyze($before, $after);
+
+		$context = 'interface';
+		$expectedLevel = Level::MINOR;
+		Assert::assertDifference($report, $context, $expectedLevel);
+		$this->assertSame('V210', $report[$context][$expectedLevel][0]->getCode());
+		$this->assertSame('tmp::VERSION', $report[$context][$expectedLevel][0]->getTarget());
 	}
 }

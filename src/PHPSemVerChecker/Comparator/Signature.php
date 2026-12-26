@@ -21,6 +21,10 @@ class Signature
 			'parameter_default_added'         => false,
 			'parameter_default_removed'       => false,
 			'parameter_default_value_changed' => false,
+			'parameter_byref_added'           => false,
+			'parameter_byref_removed'         => false,
+			'parameter_variadic_added'        => false,
+			'parameter_variadic_removed'      => false,
 		];
 		$lengthA = count($parametersA);
 		$lengthB = count($parametersB);
@@ -49,6 +53,20 @@ class Signature
 				if ($parametersB[$i]->type !== null) {
 					$changes['parameter_typing_added'] = true;
 				}
+			}
+
+			// By-reference checking
+			if ( ! $parametersA[$i]->byRef && $parametersB[$i]->byRef) {
+				$changes['parameter_byref_added'] = true;
+			} elseif ($parametersA[$i]->byRef && ! $parametersB[$i]->byRef) {
+				$changes['parameter_byref_removed'] = true;
+			}
+
+			// Variadic checking
+			if ( ! $parametersA[$i]->variadic && $parametersB[$i]->variadic) {
+				$changes['parameter_variadic_added'] = true;
+			} elseif ($parametersA[$i]->variadic && ! $parametersB[$i]->variadic) {
+				$changes['parameter_variadic_removed'] = true;
 			}
 
 			// Default checking
