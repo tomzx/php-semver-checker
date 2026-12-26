@@ -3,6 +3,9 @@
 This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 
 ## <a name="unreleased"></a>Unreleased
+
+## <a name="v0.21.0"></a>v0.21.0 (2026-12-26)
+[Full Changelog](https://github.com/tomzx/php-semver-checker/compare/v0.20.0...v0.21.0)
 ### Added
 * `--to-markdown` output option writes reports as Markdown tables
 * `compare-package` command downloads two versions of a Packagist package and compares their public API
