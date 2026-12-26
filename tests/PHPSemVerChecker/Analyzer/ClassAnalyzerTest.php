@@ -393,4 +393,75 @@ class ClassAnalyzerTest extends TestCase {
 		$this->assertSame('V203', $report['class'][Level::PATCH][0]->getCode());
 		$this->assertSame('tmp::NEW_ONE', $report['class'][Level::PATCH][0]->getTarget());
 	}
+
+	/**
+	 * @dataProvider providerClassConstantVisibility
+	 */
+	public function testClassConstantVisibility($modifierBefore, $modifierAfter, $code, $level)
+	{
+		$before = new Registry();
+		$after = new Registry();
+
+		$before->addClass(new Class_('tmp', [
+			'stmts' => [
+				new ClassConst([
+					new Const_(new Identifier('VERSION'), new Int_(1)),
+				], $modifierBefore),
+			],
+		]));
+
+		$after->addClass(new Class_('tmp', [
+			'stmts' => [
+				new ClassConst([
+					new Const_(new Identifier('VERSION'), new Int_(1)),
+				], $modifierAfter),
+			],
+		]));
+
+		$analyzer = new ClassAnalyzer();
+		$report = $analyzer->analyze($before, $after);
+
+		Assert::assertDifference($report, 'class', $level);
+		$this->assertSame($code, $report['class'][$level][0]->getCode());
+		$this->assertSame('tmp::VERSION', $report['class'][$level][0]->getTarget());
+	}
+
+	public function providerClassConstantVisibility()
+	{
+		return [
+			[Class_::MODIFIER_PUBLIC, Class_::MODIFIER_PROTECTED, 'V208', Level::MAJOR],
+			[Class_::MODIFIER_PROTECTED, Class_::MODIFIER_PRIVATE, 'V208', Level::MAJOR],
+			[Class_::MODIFIER_PROTECTED, Class_::MODIFIER_PUBLIC, 'V209', Level::MINOR],
+			[Class_::MODIFIER_PRIVATE, Class_::MODIFIER_PROTECTED, 'V209', Level::MINOR],
+		];
+	}
+
+	public function testClassConstantValueChangedOnNonPublicConstant()
+	{
+		$before = new Registry();
+		$after = new Registry();
+
+		$before->addClass(new Class_('tmp', [
+			'stmts' => [
+				new ClassConst([
+					new Const_(new Identifier('VERSION'), new Int_(1)),
+				], Class_::MODIFIER_PRIVATE),
+			],
+		]));
+
+		$after->addClass(new Class_('tmp', [
+			'stmts' => [
+				new ClassConst([
+					new Const_(new Identifier('VERSION'), new Int_(2)),
+				], Class_::MODIFIER_PRIVATE),
+			],
+		]));
+
+		$analyzer = new ClassAnalyzer();
+		$report = $analyzer->analyze($before, $after);
+
+		Assert::assertDifference($report, 'class', Level::MAJOR);
+		$this->assertSame('V207', $report['class'][Level::MAJOR][0]->getCode());
+		$this->assertSame('tmp::VERSION', $report['class'][Level::MAJOR][0]->getTarget());
+	}
 }

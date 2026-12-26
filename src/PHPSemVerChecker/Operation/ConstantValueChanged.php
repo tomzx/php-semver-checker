@@ -9,7 +9,7 @@ class ConstantValueChanged extends ConstantOperationUnary
 	 * @var array
 	 */
 	protected $code = [
-		'class'     => ['V207'],
+		'class'     => ['V207', 'V207', 'V207'],
 		'interface' => ['V212'],
 	];
 	/**
