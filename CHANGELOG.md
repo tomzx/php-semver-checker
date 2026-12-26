@@ -3,6 +3,9 @@
 This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 
 ## <a name="unreleased"></a>Unreleased
+
+## <a name="v0.19.0"></a>v0.19.0 (2026-12-26)
+[Full Changelog](https://github.com/tomzx/php-semver-checker/compare/v0.18.0...v0.19.0)
 ### Added
 * Supertype-aware method rules: added/removed methods that exist in a supertype report PATCH (V253-V266), and class parent changes that preserve all methods report PATCH (V267)
 * Report options: `--levels` filters and orders displayed levels, `--to-file` writes the text report to a file, and `--to-html` writes an HTML report to a folder
