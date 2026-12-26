@@ -26,6 +26,7 @@ This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 * Support intersection types and DNF types when comparing parameter and return types
 * Compare array node properties structurally so identical array default values are no longer reported as changed
 * Class constant visibility changes and value changes on non-public constants no longer fail with an undefined code mapping
+* Use explicit nullable parameter types to avoid PHP 8.4+ deprecation notices
 
 ## <a name="v0.17.0"></a>v0.17.0 (2025-10-30)
 [Full Changelog](https://github.com/tomzx/php-semver-checker/compare/v0.16.0...v0.17.0)

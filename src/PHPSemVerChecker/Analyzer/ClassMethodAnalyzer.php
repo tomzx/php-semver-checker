@@ -68,7 +68,7 @@ class ClassMethodAnalyzer
 	 * @param string|null                               $fileAfter
 	 * @param \PhpParser\Node\Stmt\ClassMethod|null     $supertypeConstructor
 	 */
-	public function __construct(string $context, string $fileBefore = null, string $fileAfter = null, ClassMethod $supertypeConstructor = null)
+	public function __construct(string $context, ?string $fileBefore = null, ?string $fileAfter = null, ?ClassMethod $supertypeConstructor = null)
 	{
 		$this->context = $context;
 		$this->fileBefore = $fileBefore;

@@ -27,7 +27,7 @@ class JsonReporter
 	 * @param string                               $path
 	 * @param \PHPSemVerChecker\Wrapper\Filesystem $filesystem
 	 */
-	public function __construct(Report $report, string $path, Filesystem $filesystem = null)
+	public function __construct(Report $report, string $path, ?Filesystem $filesystem = null)
 	{
 		$this->report = $report;
 		$this->path = $path;

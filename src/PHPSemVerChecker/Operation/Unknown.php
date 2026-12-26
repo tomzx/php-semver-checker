@@ -26,7 +26,7 @@ class Unknown extends Operation
 	 * @param string|null $fileBefore
 	 * @param string|null $fileAfter
 	 */
-	public function __construct(string $fileBefore = null, string $fileAfter = null)
+	public function __construct(?string $fileBefore = null, ?string $fileAfter = null)
 	{
 		$this->fileBefore = $fileBefore;
 		$this->fileAfter = $fileAfter;

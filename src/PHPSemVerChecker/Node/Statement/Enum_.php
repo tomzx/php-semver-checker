@@ -13,7 +13,7 @@ class Enum_
 	 * @param \PhpParser\Node\Identifier $caseName
 	 * @return null|string
 	 */
-	public static function getFullyQualifiedName(BaseEnum $enum, Identifier $caseName = null): ?string
+	public static function getFullyQualifiedName(BaseEnum $enum, ?Identifier $caseName = null): ?string
 	{
 		$name = isset($enum->namespacedName) ? $enum->namespacedName->toString() : $enum->name->toString();
 		if ($caseName !== null) {
