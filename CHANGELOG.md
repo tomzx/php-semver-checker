@@ -3,6 +3,9 @@
 This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 
 ## <a name="unreleased"></a>Unreleased
+
+## <a name="v0.20.0"></a>v0.20.0 (2026-12-26)
+[Full Changelog](https://github.com/tomzx/php-semver-checker/compare/v0.19.0...v0.20.0)
 ### Added
 * Per-file level overrides through `level.file-mapping` regular expression patterns
 * `--composer` option infers include and exclude paths from `composer.json` `autoload` and `autoload-dev` sections
