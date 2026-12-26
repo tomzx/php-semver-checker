@@ -6,6 +6,7 @@ namespace PHPSemVerChecker\Analyzer;
 use PhpParser\Node\Stmt\Enum_;
 use PHPSemVerChecker\Comparator\Node;
 use PHPSemVerChecker\Comparator\Type;
+use PHPSemVerChecker\Filter\InternalFilter;
 use PHPSemVerChecker\Operation\EnumAdded;
 use PHPSemVerChecker\Operation\EnumBackingTypeChanged;
 use PHPSemVerChecker\Operation\EnumCaseAdded;
@@ -28,8 +29,8 @@ class EnumAnalyzer
 	{
 		$report = new Report();
 
-		$enumsBefore = $registryBefore->data['enum'];
-		$enumsAfter = $registryAfter->data['enum'];
+		$enumsBefore = InternalFilter::filter($registryBefore->data['enum']);
+		$enumsAfter = InternalFilter::filter($registryAfter->data['enum']);
 
 		$filesBeforeKeyed = [];
 		$enumsBeforeKeyed = [];
@@ -137,14 +138,14 @@ class EnumAnalyzer
 	{
 		$casesBefore = [];
 		foreach ($enumBefore->stmts as $stmt) {
-			if ($stmt instanceof \PhpParser\Node\Stmt\EnumCase) {
+			if ($stmt instanceof \PhpParser\Node\Stmt\EnumCase && ! InternalFilter::isInternal($stmt)) {
 				$casesBefore[$stmt->name->toString()] = $stmt;
 			}
 		}
 
 		$casesAfter = [];
 		foreach ($enumAfter->stmts as $stmt) {
-			if ($stmt instanceof \PhpParser\Node\Stmt\EnumCase) {
+			if ($stmt instanceof \PhpParser\Node\Stmt\EnumCase && ! InternalFilter::isInternal($stmt)) {
 				$casesAfter[$stmt->name->toString()] = $stmt;
 			}
 		}

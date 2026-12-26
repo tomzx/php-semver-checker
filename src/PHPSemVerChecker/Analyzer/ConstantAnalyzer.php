@@ -6,6 +6,7 @@ namespace PHPSemVerChecker\Analyzer;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassConst;
 use PHPSemVerChecker\Comparator\Node;
+use PHPSemVerChecker\Filter\InternalFilter;
 use PHPSemVerChecker\Operation\ConstantAdded;
 use PHPSemVerChecker\Operation\ConstantRemoved;
 use PHPSemVerChecker\Operation\ConstantValueChanged;
@@ -110,7 +111,7 @@ class ConstantAnalyzer
 	{
 		$constants = [];
 		foreach ($context->stmts as $stmt) {
-			if ($stmt instanceof ClassConst) {
+			if ($stmt instanceof ClassConst && ! InternalFilter::isInternal($stmt)) {
 				foreach ($stmt->consts as $item) {
 					$constants[$item->name->toString()] = [
 						'const' => $stmt,

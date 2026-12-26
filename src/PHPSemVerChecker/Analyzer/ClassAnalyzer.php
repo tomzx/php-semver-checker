@@ -5,6 +5,7 @@ namespace PHPSemVerChecker\Analyzer;
 
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PHPSemVerChecker\Filter\InternalFilter;
 use PHPSemVerChecker\Operation\ClassAbstractAdded;
 use PHPSemVerChecker\Operation\ClassAbstractRemoved;
 use PHPSemVerChecker\Operation\ClassAdded;
@@ -37,8 +38,8 @@ class ClassAnalyzer
 	{
 		$report = new Report();
 
-		$classesBefore = $registryBefore->data['class'];
-		$classesAfter = $registryAfter->data['class'];
+		$classesBefore = InternalFilter::filter($registryBefore->data['class']);
+		$classesAfter = InternalFilter::filter($registryAfter->data['class']);
 
 		$filesBeforeKeyed = [];
 		$classesBeforeKeyed = [];
@@ -238,9 +239,11 @@ class ClassAnalyzer
 				return null;
 			}
 
-			foreach ($supertype->getMethods() as $method) {
-				if ($method->name->toLowerString() === '__construct') {
-					return $method;
+			if ( ! InternalFilter::isInternal($supertype)) {
+				foreach ($supertype->getMethods() as $method) {
+					if ($method->name->toLowerString() === '__construct' && ! InternalFilter::isInternal($method)) {
+						return $method;
+					}
 				}
 			}
 

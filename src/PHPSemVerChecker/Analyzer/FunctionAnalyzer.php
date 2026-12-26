@@ -7,6 +7,7 @@ use PhpParser\Node\Stmt\Function_;
 use PHPSemVerChecker\Comparator\Implementation;
 use PHPSemVerChecker\Comparator\Signature;
 use PHPSemVerChecker\Comparator\Type;
+use PHPSemVerChecker\Filter\InternalFilter;
 use PHPSemVerChecker\Operation\FunctionAdded;
 use PHPSemVerChecker\Operation\FunctionCaseChanged;
 use PHPSemVerChecker\Operation\FunctionImplementationChanged;
@@ -46,8 +47,8 @@ class FunctionAnalyzer
 	{
 		$report = new Report();
 
-		$functionsBefore = $registryBefore->data['function'];
-		$functionsAfter = $registryAfter->data['function'];
+		$functionsBefore = InternalFilter::filter($registryBefore->data['function']);
+		$functionsAfter = InternalFilter::filter($registryAfter->data['function']);
 
 		$filesBeforeKeyed = [];
 		$functionsBeforeKeyed = [];

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PHPSemVerChecker\Analyzer;
 
+use PHPSemVerChecker\Filter\InternalFilter;
 use PHPSemVerChecker\Operation\TraitAdded;
 use PHPSemVerChecker\Operation\TraitCaseChanged;
 use PHPSemVerChecker\Operation\TraitRemoved;
@@ -25,8 +26,8 @@ class TraitAnalyzer
 	{
 		$report = new Report();
 
-		$traitsBefore = $registryBefore->data['trait'];
-		$traitsAfter = $registryAfter->data['trait'];
+		$traitsBefore = InternalFilter::filter($registryBefore->data['trait']);
+		$traitsAfter = InternalFilter::filter($registryAfter->data['trait']);
 
 		$filesBeforeKeyed = [];
 		$traitsBeforeKeyed = [];

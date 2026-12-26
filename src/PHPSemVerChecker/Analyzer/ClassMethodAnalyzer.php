@@ -8,6 +8,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PHPSemVerChecker\Comparator\Implementation;
 use PHPSemVerChecker\Comparator\Signature;
 use PHPSemVerChecker\Comparator\Type;
+use PHPSemVerChecker\Filter\InternalFilter;
 use PHPSemVerChecker\Operation\ClassMethodAdded;
 use PHPSemVerChecker\Operation\ClassMethodAddedInSupertype;
 use PHPSemVerChecker\Operation\ClassMethodCaseChanged;
@@ -103,8 +104,8 @@ class ClassMethodAnalyzer
 	{
 		$report = new Report();
 
-		$methodsBefore = $contextBefore->getMethods();
-		$methodsAfter = $contextAfter->getMethods();
+		$methodsBefore = InternalFilter::filter($contextBefore->getMethods());
+		$methodsAfter = InternalFilter::filter($contextAfter->getMethods());
 
 		$methodsBeforeKeyed = [];
 		foreach ($methodsBefore as $method) {

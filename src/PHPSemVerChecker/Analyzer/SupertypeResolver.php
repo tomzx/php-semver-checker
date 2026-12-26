@@ -8,6 +8,7 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Trait_;
+use PHPSemVerChecker\Filter\InternalFilter;
 use PHPSemVerChecker\Registry\Registry;
 
 class SupertypeResolver
@@ -212,11 +213,14 @@ class SupertypeResolver
 	 */
 	private static function collectDeclaredMethods(Stmt $node, array &$methods, bool $excludePrivate): void
 	{
-		if ( ! method_exists($node, 'getMethods')) {
+		if (InternalFilter::isInternal($node) || ! method_exists($node, 'getMethods')) {
 			return;
 		}
 		foreach ($node->getMethods() as $method) {
 			if ($excludePrivate && $method->isPrivate()) {
+				continue;
+			}
+			if (InternalFilter::isInternal($method)) {
 				continue;
 			}
 			$methods[$method->name->toLowerString()] = true;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PHPSemVerChecker\Analyzer;
 
 use PhpParser\Node\Stmt\Interface_;
+use PHPSemVerChecker\Filter\InternalFilter;
 use PHPSemVerChecker\Operation\InterfaceAdded;
 use PHPSemVerChecker\Operation\InterfaceCaseChanged;
 use PHPSemVerChecker\Operation\InterfaceParentAdded;
@@ -28,8 +29,8 @@ class InterfaceAnalyzer
 	{
 		$report = new Report();
 
-		$interfacesBefore = $registryBefore->data['interface'];
-		$interfacesAfter = $registryAfter->data['interface'];
+		$interfacesBefore = InternalFilter::filter($registryBefore->data['interface']);
+		$interfacesAfter = InternalFilter::filter($registryAfter->data['interface']);
 
 		$filesBeforeKeyed = [];
 		$interfacesBeforeKeyed = [];

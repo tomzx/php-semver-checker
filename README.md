@@ -152,6 +152,22 @@ The following additional output options are available:
 
 Files that cannot be parsed are skipped and listed as parse errors in the output.
 
+### Ignoring internal API
+
+Declarations and members documented with `@internal` are excluded from comparison. This applies to classes, interfaces, traits, enums, functions, methods, properties, constants, and enum cases. Marking a class-like declaration `@internal` excludes the type and all of its members.
+
+```php
+/** @internal */
+class InternalHelper {}
+
+class PublicClass {
+	/** @internal */
+	public function helper(): void {}
+}
+```
+
+If an element is marked `@internal` only in the newer code, it is reported as removed. If it becomes public only in the newer code, it is reported as added.
+
 ### Comparing package versions
 
 ```sh

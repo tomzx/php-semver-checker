@@ -7,6 +7,7 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Property;
 use PHPSemVerChecker\Comparator\Node;
 use PHPSemVerChecker\Comparator\Type;
+use PHPSemVerChecker\Filter\InternalFilter;
 use PHPSemVerChecker\Operation\PropertyAdded;
 use PHPSemVerChecker\Operation\PropertyDefaultValueChanged;
 use PHPSemVerChecker\Operation\PropertyReadonlyAdded;
@@ -192,7 +193,7 @@ class PropertyAnalyzer
 	{
 		$properties = [];
 		foreach ($context->stmts as $stmt) {
-			if ($stmt instanceof Property) {
+			if ($stmt instanceof Property && ! InternalFilter::isInternal($stmt)) {
 				$properties[] = $stmt;
 			}
 		}
