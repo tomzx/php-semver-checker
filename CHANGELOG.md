@@ -23,6 +23,7 @@ This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 * Bumped minimum PHP version to ^8.2 to follow currently supported PHP versions
 * Removed PHP 8.1 from CI check
 * Bumped nikic/php-parser to ^5.9 to support PHP 8.6 and added PHP 8.6 to CI checks
+* Updated CI workflow to the latest GitHub Actions versions
 
 ### Fixed
 * Class/trait/interface name case changed (V154, V155, V153) no longer reported when another change occurred on the same declaration

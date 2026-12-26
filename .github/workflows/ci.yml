@@ -16,7 +16,7 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
 
@@ -28,7 +28,7 @@ jobs:
           coverage: xdebug
 
     - name: Install dependencies
-      uses: nick-invision/retry@v2
+      uses: nick-fields/retry@v4
       with:
           timeout_minutes: 5
           max_attempts: 5
@@ -41,7 +41,7 @@ jobs:
       run: php vendor/bin/phpunit
 
     - name: Submit code coverage
-      uses: codecov/codecov-action@v2
+      uses: codecov/codecov-action@v7
 
     #- name: Evaluate semantic versioning
     #  run: |
@@ -55,7 +55,7 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
 
@@ -78,13 +78,13 @@ jobs:
       run: box compile
 
     - name: Upload PHAR artifact
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       with:
         name: php-semver-checker-phar
         path: php-semver-checker.phar
 
     - name: Create Release
-      uses: softprops/action-gh-release@v1
+      uses: softprops/action-gh-release@v3
       with:
         files: php-semver-checker.phar
       env:
