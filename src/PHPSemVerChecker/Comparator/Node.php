@@ -23,20 +23,39 @@ class Node
 		}
 
 		foreach ($subNodesA as $key) {
-			$valueA = $nodeA->$key;
-			$valueB = $nodeB->$key;
-			$result = true;
-			if ($valueA instanceof \PhpParser\Node && $valueB instanceof \PhpParser\Node) {
-				$result = self::isEqual($valueA, $valueB);
-			} else {
-				$result = $valueA === $valueB;
-			}
-
-			if ( ! $result) {
+			if ( ! self::valuesAreEqual($nodeA->$key, $nodeB->$key)) {
 				return false;
 			}
 		}
 
 		return true;
+	}
+
+	/**
+	 * @param mixed $valueA
+	 * @param mixed $valueB
+	 * @return bool
+	 */
+	protected static function valuesAreEqual($valueA, $valueB): bool
+	{
+		if ($valueA instanceof \PhpParser\Node && $valueB instanceof \PhpParser\Node) {
+			return self::isEqual($valueA, $valueB);
+		}
+
+		if (is_array($valueA) && is_array($valueB)) {
+			if (count($valueA) !== count($valueB)) {
+				return false;
+			}
+
+			foreach ($valueA as $key => $itemA) {
+				if ( ! array_key_exists($key, $valueB) || ! self::valuesAreEqual($itemA, $valueB[$key])) {
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		return $valueA === $valueB;
 	}
 }

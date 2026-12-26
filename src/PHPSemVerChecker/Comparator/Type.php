@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PHPSemVerChecker\Comparator;
 
+use PhpParser\Node\IntersectionType;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\UnionType;
 
@@ -21,7 +22,7 @@ class Type
 	}
 
 	/**
-	 * @param \PhpParser\Node\Name|\PhpParser\Node\NullableType|\PhpParser\Node\UnionType|string|null $type
+	 * @param \PhpParser\Node\Name|\PhpParser\Node\NullableType|\PhpParser\Node\UnionType|\PhpParser\Node\IntersectionType|string|null $type
 	 * @return string|null
 	 */
 	public static function get($type): ?string
@@ -42,6 +43,16 @@ class Type
 			// Sort to ensure consistent comparison even with different order of types
 			sort($types);
 			return implode('|', $types);
+		}
+
+		if ($type instanceof IntersectionType) {
+			$types = [];
+			foreach ($type->types as $intersectionType) {
+				$types[] = static::get($intersectionType);
+			}
+			// Sort to ensure consistent comparison even with different order of types
+			sort($types);
+			return implode('&', $types);
 		}
 
 		return $type->toString();

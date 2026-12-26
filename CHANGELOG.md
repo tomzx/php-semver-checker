@@ -23,6 +23,8 @@ This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 
 ### Fixed
 * Class/trait/interface name case changed (V154, V155, V153) no longer reported when another change occurred on the same declaration
+* Support intersection types and DNF types when comparing parameter and return types
+* Compare array node properties structurally so identical array default values are no longer reported as changed
 
 ## <a name="v0.17.0"></a>v0.17.0 (2025-10-30)
 [Full Changelog](https://github.com/tomzx/php-semver-checker/compare/v0.16.0...v0.17.0)

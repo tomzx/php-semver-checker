@@ -3,6 +3,7 @@
 namespace PHPSemVerChecker\Test\Comparator;
 
 use PhpParser\Node\Identifier;
+use PhpParser\Node\IntersectionType;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\UnionType;
@@ -26,6 +27,11 @@ class TypeComparatorTest extends TestCase
 			['test', 'test'],
 			[null, null],
 			[new UnionType([new Identifier('self'), new Identifier('array')]), new UnionType([new Identifier('array'), new Identifier('self')])],
+			[new IntersectionType([new Name('A'), new Name('B')]), new IntersectionType([new Name('B'), new Name('A')])],
+			[
+				new UnionType([new IntersectionType([new Name('A'), new Name('B')]), new Name('C')]),
+				new UnionType([new Name('C'), new IntersectionType([new Name('B'), new Name('A')])]),
+			],
 		];
 	}
 
@@ -44,6 +50,11 @@ class TypeComparatorTest extends TestCase
 			['test', 'test1'],
 			[null, 'test'],
 			[new UnionType([new Identifier('self'), new Identifier('array')]), null],
+			[new IntersectionType([new Name('A'), new Name('B')]), new IntersectionType([new Name('A'), new Name('C')])],
+			[
+				new UnionType([new IntersectionType([new Name('A'), new Name('B')]), new Name('C')]),
+				new UnionType([new IntersectionType([new Name('A'), new Name('C')]), new Name('B')]),
+			],
 		];
 	}
 
@@ -64,6 +75,11 @@ class TypeComparatorTest extends TestCase
 			[new NullableType(new Identifier('test')), '?test'],
 			[new NullableType(Name::concat('namespaced', 'test')), '?namespaced\test'],
 			[new UnionType([new Identifier('self'), new Identifier('array')]), 'array|self'],
+			[new IntersectionType([new Name('B'), new Name('A')]), 'A&B'],
+			[
+				new UnionType([new IntersectionType([new Name('B'), new Name('A')]), new Name('C')]),
+				'A&B|C',
+			],
 		];
 	}
 }
