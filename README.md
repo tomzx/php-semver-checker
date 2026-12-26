@@ -148,6 +148,18 @@ Time: 1.43 seconds, Memory: 5.123 MB
 * Run `php scripts/extract-rules-from-ruleset.php` to generate an up to date array to paste in the `Configuration/LevelMapping.php` file
 * Update the documentation @ https://github.com/tomzx/php-semver-checker-docs
 
+### Releasing
+
+Run the release script from a clean `master` branch that matches `origin/master`:
+
+```sh
+php scripts/release.php 0.18.0
+```
+
+The script runs the test suite, moves the `Unreleased` changelog entries into a dated `vX.Y.Z` section, commits and tags the release, pushes the commit and tag, and bumps the Composer `dev-master` branch alias. Pushing the tag triggers CI to build and publish the PHAR and create the GitHub release using that changelog section as its notes.
+
+Use `--dry-run` to preview the release or `--no-push` to prepare the commits and tag locally.
+
 ## License
 
 The code is licensed under the [MIT license](http://choosealicense.com/licenses/mit/). See [LICENSE](LICENSE).

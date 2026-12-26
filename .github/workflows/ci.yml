@@ -52,6 +52,8 @@ jobs:
     runs-on: ubuntu-latest
     name: Build PHAR
     if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: write
 
     steps:
     - name: Checkout code
@@ -64,6 +66,11 @@ jobs:
       with:
           php-version: 8.4
           tools: composer:v2
+
+    - name: Extract release notes
+      env:
+          TAG_NAME: ${{ github.ref_name }}
+      run: php scripts/extract-release-notes.php "$TAG_NAME" > release-notes.md
 
     - name: Install dependencies
       run: composer install --prefer-dist --no-interaction --no-progress
@@ -86,6 +93,9 @@ jobs:
     - name: Create Release
       uses: softprops/action-gh-release@v3
       with:
+        name: ${{ github.ref_name }}
+        body_path: release-notes.md
+        prerelease: ${{ startsWith(github.ref_name, 'v0.') }}
         files: php-semver-checker.phar
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
