@@ -100,4 +100,12 @@ class ScannerTest extends TestCase {
 
 		$this->assertTrue(true);
 	}
+
+	public function testPHP86()
+	{
+		$scanner = new Scanner();
+		$scanner->scan(__DIR__.'/../../fixtures/general/PHP8.6.php');
+
+		$this->assertTrue(true);
+	}
 }
