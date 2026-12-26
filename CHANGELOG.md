@@ -3,6 +3,9 @@
 This project follows [Semantic Versioning 2.0.0](http://semver.org/).
 
 ## <a name="unreleased"></a>Unreleased
+
+## <a name="v0.18.0"></a>v0.18.0 (2026-12-26)
+[Full Changelog](https://github.com/tomzx/php-semver-checker/compare/v0.17.0...v0.18.0)
 ### Added
 * Final class rules: method added (V017, V018, V030), method removed (V022), method parameter added (V021), method parameter removed (V118, V119, V120), method parameter typing added (V121, V122, V123), method parameter typing removed (V124, V125, V126), method parameter default added (V127, V128, V129), method parameter default removed (V130, V131, V132), method parameter default value changed (V133, V134, V135)
 * New constructor rules: V012 and V013 for classes, V044 and V045 for traits
